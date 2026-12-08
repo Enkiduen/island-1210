@@ -1,0 +1,3601 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>致 梁跃越同学 · 生日小岛 🎂</title>
+<meta name="description" content="致 梁跃越同学 · 2026·12·10 专属落日生日小岛，点亮篝火、烟花、许愿天灯与海面漂流瓶 ✨">
+<meta property="og:title" content="致 梁跃越同学 · 生日小岛 🎂">
+<meta property="og:description" content="2026·12·10 专属落日生日小岛，有一份藏在海风与星空里的小礼物 ✨">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎂</text></svg>">
+<style>
+  :root {
+    --glass-bg: rgba(14, 19, 32, 0.62);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --gold: #ffe09a;
+    --gold-strong: #ffcb6b;
+    --text-main: #f3f6fc;
+    --text-sub: #b5c0d4;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: #0c1428;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    touch-action: none;
+    user-select: none;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  body.clickable { cursor: pointer; }
+
+  /* ---- Top Bar (Mobile-first, zero overlap) ---- */
+  #topbar {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: 12px; right: 12px;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+  #questPill {
+    pointer-events: auto;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    padding: 8px 14px;
+    color: var(--text-main);
+    font-size: 13px;
+    line-height: 1.3;
+    max-width: calc(100% - 108px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    transition: border-color .3s, background .3s;
+  }
+  #questPill.ready {
+    border-color: rgba(255, 214, 128, 0.55);
+    box-shadow: 0 0 18px rgba(255, 198, 92, 0.25);
+  }
+  #questText {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .top-right {
+    display: flex; align-items: center; gap: 6px;
+    pointer-events: auto;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+    transition: transform .15s, background .2s, border-color .2s;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn:hover { background: rgba(30, 40, 62, 0.78); }
+
+  /* ---- Toast message ---- */
+  #msg {
+    position: fixed;
+    top: calc(max(12px, env(safe-area-inset-top)) + 50px);
+    left: 50%; transform: translateX(-50%) translateY(-4px);
+    z-index: 16;
+    pointer-events: none;
+    font-size: 13px;
+    color: #fff2cc;
+    background: rgba(14, 19, 32, 0.78);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 224, 154, 0.28);
+    border-radius: 999px;
+    padding: 7px 16px;
+    max-width: 88vw;
+    text-align: center;
+    opacity: 0;
+    transition: opacity .25s, transform .25s;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  }
+  #msg.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ---- Compact Bag Popover ---- */
+  #bag {
+    position: fixed;
+    top: calc(max(12px, env(safe-area-inset-top)) + 48px);
+    right: 12px;
+    z-index: 18;
+    color: var(--text-main);
+    background: rgba(14, 19, 32, 0.84);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 12px 15px;
+    font-size: 13px;
+    display: none;
+    min-width: 158px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+  }
+  #bag h2 { font-size: 13px; margin: 0 0 8px; color: var(--gold); font-weight: 600; }
+  #bag .row { display: flex; justify-content: space-between; padding: 3px 0; }
+  #bag .energy-wrap { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); }
+  #ebar { width: 100%; height: 6px; background: rgba(255,255,255,.14); border-radius: 4px; overflow: hidden; margin-top: 5px; }
+  #efill { height: 100%; width: 100%; background: linear-gradient(90deg, #7be682, #3ec466); transition: width .2s; }
+  #bag .eat-btn {
+    margin-top: 8px; width: 100%; padding: 6px 0;
+    border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.08); color: var(--text-main);
+    font-size: 12px; cursor: pointer;
+  }
+  #bag .eat-btn:active { transform: scale(0.96); }
+
+  /* ---- Bottom Action Dock (Thumb-friendly) ---- */
+  #dock {
+    position: fixed;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: 50%; transform: translateX(-50%);
+    z-index: 15;
+    display: flex; align-items: center; gap: 7px;
+    padding: 6px 8px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.3);
+    max-width: calc(100vw - 20px);
+  }
+  .dock-btn {
+    display: flex; align-items: center; gap: 5px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform .15s, background .2s, border-color .2s, box-shadow .2s;
+  }
+  .dock-btn:active { transform: scale(0.93); }
+  .dock-btn:hover { background: rgba(255, 255, 255, 0.15); }
+  .dock-btn.glow {
+    background: linear-gradient(135deg, rgba(255, 186, 86, 0.34), rgba(255, 134, 92, 0.34));
+    border-color: rgba(255, 214, 128, 0.65);
+    color: #fff6db;
+    box-shadow: 0 0 16px rgba(255, 182, 72, 0.35);
+    animation: pulseGlow 2s infinite;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 12px rgba(255, 182, 72, 0.3); }
+    50% { box-shadow: 0 0 22px rgba(255, 206, 108, 0.65); }
+  }
+  @media (max-width: 440px) {
+    #dock { gap: 4px; padding: 5px 6px; max-width: calc(100vw - 12px); }
+    .dock-btn { padding: 7px 8.5px; font-size: 11.5px; gap: 3px; }
+  }
+  @media (max-width: 365px) {
+    #dock { gap: 3px; padding: 4px 5px; }
+    .dock-btn { padding: 6.5px 6.5px; font-size: 11px; gap: 2px; }
+  }
+  #tip {
+    position: fixed;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 54px);
+    left: 50%; transform: translateX(-50%);
+    z-index: 12; pointer-events: none;
+    color: rgba(236, 243, 255, 0.72);
+    text-shadow: 0 1px 4px rgba(0,0,0,0.45);
+    font-size: 11.5px;
+    white-space: nowrap;
+    max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ---- Celebration Banner ---- */
+  #banner {
+    position: fixed;
+    top: 32%; left: 50%;
+    transform: translate(-50%, -50%) scale(0.84);
+    z-index: 22; pointer-events: none;
+    text-align: center;
+    opacity: 0;
+    transition: opacity .65s ease, transform .65s cubic-bezier(.22,1,.36,1);
+    width: 92vw;
+  }
+  #banner.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  #banner .main-title {
+    font-weight: 700;
+    font-size: clamp(24px, 6.5vw, 44px);
+    color: #fff3c7;
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 24px rgba(255, 184, 72, 0.9), 0 3px 14px rgba(0,0,0,0.55);
+  }
+  #banner .sub-title {
+    margin-top: 8px;
+    font-size: clamp(13px, 3.6vw, 17px);
+    color: #f7e6c4;
+    letter-spacing: 0.08em;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+  }
+
+  /* ---- Welcome Overlay ---- */
+  #welcomeOverlay {
+    position: fixed; inset: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at 50% 42%, rgba(16, 26, 48, 0.36), rgba(8, 12, 24, 0.72));
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    transition: opacity .55s ease, visibility .55s ease;
+  }
+  #welcomeOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  /* Hide farming bag/energy UI to keep birthday gift atmosphere clean */
+  #bagBtn, #bag { display: none !important; }
+  .load-wrap { margin: 16px 0 18px; }
+  .load-bar { width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
+  .load-fill { height: 100%; width: 8%; border-radius: 999px; background: linear-gradient(90deg, #ffd166, #ff9f68); transition: width 0.25s ease; }
+  .load-text { margin-top: 8px; font-size: 12px; color: rgba(255,244,225,0.72); letter-spacing: 0.3px; }
+  .primary-btn:disabled { opacity: 0.55; cursor: wait; filter: grayscale(0.25); transform: none !important; }
+  /* Two-stage gentle welcome lines */
+  .welcome-stage { transition: opacity 0.45s ease, transform 0.45s ease; }
+  .welcome-stage.stage-hidden { display: none; }
+  .welcome-lines { margin: 14px 0 22px; text-align: center; }
+  .welcome-line {
+    font-size: 14px; line-height: 1.9; color: #f6e7cf;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .welcome-line.show { opacity: 1; transform: translateY(0); }
+  .welcome-sub { font-size: 13px; color: rgba(246, 231, 207, 0.72); margin: 0 0 18px; }
+  #enterBtn { opacity: 0; transform: translateY(6px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  #enterBtn.show { opacity: 1; transform: translateY(0); }
+  /* Fingertip stardust overlay */
+  #stardustCanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 35;
+  }
+  /* Vintage 2026·12·10 stamp on postcard */
+  .postcard-date-stamp {
+    position: absolute; right: 20px; bottom: 74px;
+    padding: 5px 10px; border: 1.5px solid rgba(184, 134, 62, 0.42);
+    border-radius: 8px; color: rgba(164, 114, 46, 0.62);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+    transform: rotate(-8deg); pointer-events: none;
+    background: rgba(255, 248, 232, 0.45);
+  }
+  .welcome-card {
+    width: 100%; max-width: 360px;
+    background: rgba(18, 25, 42, 0.82);
+    border: 1px solid rgba(255, 224, 154, 0.28);
+    border-radius: 22px;
+    padding: 28px 24px 24px;
+    text-align: center;
+    color: var(--text-main);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+  .welcome-badge {
+    display: inline-block;
+    font-size: 11.5px; letter-spacing: 0.14em;
+    color: var(--gold);
+    background: rgba(255, 214, 128, 0.12);
+    border: 1px solid rgba(255, 214, 128, 0.26);
+    padding: 4px 12px; border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .welcome-card h1 {
+    margin: 0 0 10px;
+    font-size: 22px; font-weight: 700;
+    color: #fff6dc;
+    letter-spacing: 0.04em;
+  }
+  .welcome-card p {
+    margin: 0 0 22px;
+    font-size: 13.5px; line-height: 1.75;
+    color: #cbd5e8;
+  }
+  .primary-btn {
+    width: 100%;
+    padding: 12px 18px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #ffd479, #f5a65b);
+    color: #261808;
+    font-size: 15px; font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(245, 166, 91, 0.35);
+    transition: transform .15s, filter .2s;
+  }
+  .primary-btn:active { transform: scale(0.96); }
+
+  /* ---- Birthday Postcard Modal ---- */
+  #cardModal {
+    position: fixed; inset: 0; z-index: 35;
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px;
+    background: rgba(7, 11, 22, 0.56);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .4s ease, visibility .4s ease;
+  }
+  #cardModal.open { opacity: 1; visibility: visible; pointer-events: auto; }
+  .postcard {
+    width: 100%; max-width: 400px;
+    max-height: 86vh; max-height: 86dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    background: linear-gradient(165deg, #fffaf0 0%, #fdf2dc 100%);
+    color: #3a2d21;
+    border-radius: 20px;
+    padding: 26px 24px 22px;
+    border: 1.5px solid rgba(219, 174, 102, 0.55);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.48), 0 0 0 6px rgba(255, 245, 222, 0.12);
+    position: relative;
+    transform: translateY(14px) scale(0.96);
+    transition: transform .4s cubic-bezier(.22,1,.36,1);
+  }
+  #cardModal.open .postcard { transform: translateY(0) scale(1); }
+  /* ---- Memory Bottle Modal ---- */
+  #bottleModal {
+    position: fixed; inset: 0; z-index: 55;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: rgba(8, 12, 24, 0.56); backdrop-filter: blur(6px);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+  #bottleModal.open { opacity: 1; visibility: visible; pointer-events: auto; }
+  .bottle-note {
+    position: relative; width: 100%; max-width: 390px; max-height: 84dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    background: linear-gradient(160deg, #fffdf7 0%, #f8efe0 100%);
+    color: #3a2e22; border-radius: 20px; padding: 26px 24px 22px;
+    box-shadow: 0 20px 54px rgba(0, 0, 0, 0.38), inset 0 0 0 1px rgba(196, 154, 92, 0.35);
+    transform: translateY(16px) scale(0.95); transition: transform 0.32s cubic-bezier(.2,.8,.2,1);
+  }
+  #bottleModal.open .bottle-note { transform: translateY(0) scale(1); }
+  .bottle-tag {
+    display: inline-block; font-size: 11px; letter-spacing: 0.8px;
+    color: #8f632e; background: rgba(212, 162, 89, 0.16);
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; font-weight: 600;
+  }
+  .bottle-note h3 { font-size: 18px; margin: 0 0 12px; color: #2d2116; }
+  .bottle-text { font-size: 14.5px; line-height: 1.78; color: #473829; margin: 0 0 16px; }
+  .bottle-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .bottle-dots { display: flex; gap: 6px; align-items: center; }
+  .bottle-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(143, 99, 46, 0.25); transition: all 0.2s; }
+  .bottle-dot.active { width: 18px; border-radius: 999px; background: #c98636; }
+  .bottle-next-btn {
+    border: none; border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: 600;
+    color: #fff; background: linear-gradient(135deg, #e09644, #c97336);
+    cursor: pointer; box-shadow: 0 4px 12px rgba(201, 115, 54, 0.32);
+  }
+  .bottle-next-btn:active { transform: scale(0.96); }
+  .postcard-close {
+    position: absolute; top: 14px; right: 14px;
+    width: 30px; height: 30px; border-radius: 50%;
+    border: none; background: rgba(90, 68, 46, 0.08);
+    color: #6b533b; font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .postcard-stamp {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: #9c7240;
+    border: 1px dashed rgba(156, 114, 64, 0.45);
+    padding: 3px 10px; border-radius: 6px;
+    margin-bottom: 14px;
+    letter-spacing: 0.08em;
+  }
+  .postcard h2 {
+    margin: 0 0 14px;
+    font-size: 20px; color: #2d2015;
+    letter-spacing: 0.03em;
+  }
+  .postcard .letter-body {
+    font-size: 14px; line-height: 1.85;
+    color: #4a3a2b;
+  }
+  .postcard .letter-body p { margin: 0 0 11px; }
+  .postcard .letter-body strong { color: #9a5d1f; font-weight: 600; }
+  .postcard .letter-sign {
+    margin-top: 14px;
+    text-align: right;
+    font-size: 13px;
+    color: #8c6d4e;
+    font-style: italic;
+  }
+  .postcard-actions {
+    margin-top: 18px;
+    display: flex; gap: 10px;
+  }
+  .postcard-actions button {
+    flex: 1; padding: 10px 12px;
+    border-radius: 999px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: transform .15s;
+  }
+  .postcard-actions button:active { transform: scale(0.96); }
+  .btn-firework {
+    border: none;
+    background: linear-gradient(135deg, #f6b859, #e8894c);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(232, 137, 76, 0.32);
+  }
+  .btn-keep {
+    border: 1px solid rgba(156, 114, 64, 0.32);
+    background: rgba(156, 114, 64, 0.08);
+    color: #5c432b;
+  }
+
+  @media (max-width: 480px) {
+    .dock-btn { padding: 7px 10px; font-size: 12px; }
+    #questPill { font-size: 12px; padding: 7px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stardustCanvas"></canvas>
+
+<!-- Welcome Screen (Two-Stage Gentle Reveal + Soft BGM) -->
+<div id="welcomeOverlay">
+  <div class="welcome-card">
+    <div class="welcome-badge">✦ 2026 · 12 · 10 ✦</div>
+    <div id="welcomeStage1" class="welcome-stage">
+      <h1>致 梁跃越同学</h1>
+      <div class="welcome-sub">有一份藏在落日小岛上的生日礼物 ✨</div>
+      <div class="load-wrap" id="loadWrap">
+        <div class="load-bar"><div class="load-fill" id="loadFill"></div></div>
+        <div class="load-text" id="loadText">正在点亮小岛... 0%</div>
+      </div>
+      <button id="openGiftBtn" class="primary-btn" disabled>准备中...</button>
+    </div>
+    <div id="welcomeStage2" class="welcome-stage stage-hidden">
+      <h1>梁跃越同学，生日快乐 🎂</h1>
+      <div class="welcome-lines">
+        <div class="welcome-line" data-delay="250">新的一岁，愿你被晚风和温柔接住。</div>
+        <div class="welcome-line" data-delay="1150">给你搭了一座小小的落日悬浮岛，</div>
+        <div class="welcome-line" data-delay="2050">岛上有小伙伴、有烟花和许愿天灯，</div>
+        <div class="welcome-line" data-delay="2950">海面上还漂着几封写给你的小纸条 ✨</div>
+      </div>
+      <button id="enterBtn" class="primary-btn">登上小岛 🏝️</button>
+    </div>
+  </div>
+</div>
+
+<!-- Top HUD -->
+<div id="topbar">
+  <div id="questPill"><span id="questText">🌱 轻点小树，叫醒岛上小伙伴 (0/3)</span></div>
+  <div class="top-right">
+    <button id="bagBtn" class="icon-btn" title="背包 (B)">🎒</button>
+    <button id="muteBtn" class="icon-btn" title="声音开关">🔊</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="msg"></div>
+
+<!-- Celebration Banner -->
+<div id="banner">
+  <div class="main-title">梁跃越同学，生日快乐 ✨</div>
+  <div class="sub-title">愿你步履从容，所行皆坦途，岁岁常欢愉 🎂</div>
+</div>
+
+<!-- Bag Popover -->
+<div id="bag">
+  <h2>🎒 小岛背包</h2>
+  <div class="row"><span>🪵 木材</span><b id="i-wood">0</b></div>
+  <div class="row"><span>🪨 石头</span><b id="i-stone">0</b></div>
+  <div class="row"><span>🫐 浆果</span><b id="i-berry">0</b></div>
+  <div class="energy-wrap">
+    <div class="row"><span>⚡ 精力</span><b id="i-energy">100%</b></div>
+    <div id="ebar"><div id="efill"></div></div>
+    <button id="eatBtn" class="eat-btn">🫐 吃一颗浆果 (+15精力)</button>
+  </div>
+</div>
+
+<!-- Tip -->
+<div id="tip">单指旋转视角 · 双指缩放 · 轻点树/草地/小伙伴互动</div>
+
+<!-- Bottom Dock -->
+<div id="dock">
+  <button id="fireBtn" class="dock-btn" title="生火 (F)">🔥 <span id="fireLabel">生火 0/3</span></button>
+  <button id="celebrateBtn" class="dock-btn" title="生日烟花与八音盒">🎆 烟花</button>
+  <button id="lanternBtn" class="dock-btn" title="放飞许愿天灯">🏮 天灯</button>
+  <button id="cardBtn" class="dock-btn" title="打开生日明信片">💌 贺卡</button>
+  <button id="skyBtn" class="dock-btn" title="切换天色">🌅 橘子海</button>
+</div>
+
+<!-- Memory Bottle Modal -->
+<div id="bottleModal">
+  <div class="bottle-note">
+    <button id="closeBottleBtn" class="postcard-close" aria-label="关闭">✕</button>
+    <div class="bottle-tag" id="bottleTag">🍾 海面漂流瓶 · 1 / 3</div>
+    <h3 id="bottleTitle">🐒 齐天大圣的礼物</h3>
+    <p class="bottle-text" id="bottleText"></p>
+    <div class="bottle-footer">
+      <div class="bottle-dots" id="bottleDots">
+        <span class="bottle-dot active"></span>
+        <span class="bottle-dot"></span>
+        <span class="bottle-dot"></span>
+      </div>
+      <button id="nextBottleBtn" class="bottle-next-btn">再捞一个 🍾</button>
+    </div>
+  </div>
+</div>
+
+<!-- Birthday Postcard Modal -->
+<div id="cardModal">
+  <div class="postcard">
+    <button id="closeCardBtn" class="postcard-close" aria-label="关闭">✕</button>
+    <div class="postcard-stamp">📮 ISLAND POST · HAPPY BIRTHDAY</div>
+    <h2>梁跃越同学，生日快乐 🎂</h2>
+    <div class="letter-body">
+      <p>新的一岁啦。一直觉得你很厉害，不管换到什么新环境、什么节奏，总能很快适应，把日子过得稳稳当当的。</p>
+      <p>祝你今年<strong>工作</strong>顺心，付出都有回响，少一些内耗，多一些踏实的成就感；</p>
+      <p>祝你<strong>学习</strong>精进，想拿下的东西都能一步步稳稳握在手里；</p>
+      <p>祝你<strong>生活</strong>明朗，三餐温暖，常遇好风景，也总能被这个世界温柔以待。</p>
+      <p>生日快乐，愿你自由、健康、开心，岁岁年年，自在发光 ✨</p>
+    </div>
+    <div class="letter-sign">—— 来自这座为你点亮的小岛 🏝️</div>
+    <div class="postcard-actions">
+      <button id="replayFireworkBtn" class="btn-firework">再放一次烟花 🎆</button>
+      <button id="keepExploringBtn" class="btn-keep">继续逛逛小岛</button>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./lib/three.module.js",
+    "three/addons/": "./lib/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+// ================================================================
+//  AUDIO KIT — Ambient ocean + tactile SFX + Crystal Music Box
+// ================================================================
+const AudioKit = (() => {
+  let ctx = null, master = null, ambientNodes = null, muted = false;
+  let musicPlaying = false;
+
+  function ensureCtx() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain();
+      master.gain.value = muted ? 0 : 0.78;
+      master.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  }
+
+  function startAmbient() {
+    if (!ctx || ambientNodes) return;
+    const len = ctx.sampleRate * 2;
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      last = (last + 0.02 * white) / 1.02;
+      data[i] = last * 3.2;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer; src.loop = true;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 390;
+    const gain = ctx.createGain(); gain.gain.value = 0.09;
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.13;
+    const lfoGain = ctx.createGain(); lfoGain.gain.value = 0.04;
+    lfo.connect(lfoGain).connect(gain.gain);
+    src.connect(lp).connect(gain).connect(master);
+    src.start(); lfo.start();
+    ambientNodes = { src, lfo };
+  }
+
+  function noiseBurst(dur, f0, f1, vol, q = 1.2) {
+    if (!ctx || muted) return;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buffer.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ctx.createBufferSource(); src.buffer = buffer;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q;
+    bp.frequency.setValueAtTime(f0, ctx.currentTime);
+    bp.frequency.exponentialRampToValueAtTime(f1, ctx.currentTime + dur);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    src.connect(bp).connect(gain).connect(master);
+    src.start(); src.stop(ctx.currentTime + dur);
+  }
+
+  function whoosh() { noiseBurst(0.32, 2000, 420, 0.36); }
+
+  function plop() {
+    if (!ctx || muted) return;
+    const t0 = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520 + Math.random() * 140, t0);
+    osc.frequency.exponentialRampToValueAtTime(150, t0 + 0.13);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.22, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15);
+    osc.connect(g).connect(master); osc.start(t0); osc.stop(t0 + 0.17);
+  }
+
+  function thock() {
+    if (!ctx || muted) return;
+    const t0 = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(185, t0);
+    osc.frequency.exponentialRampToValueAtTime(68, t0 + 0.09);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.42, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.12);
+    osc.connect(g).connect(master); osc.start(t0); osc.stop(t0 + 0.14);
+  }
+
+  function chime() {
+    if (!ctx || muted) return;
+    const t0 = ctx.currentTime;
+    [523.25, 659.25, 783.99].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine'; osc.frequency.value = f;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.15, t0 + i * 0.075);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + i * 0.075 + 0.42);
+      osc.connect(g).connect(master);
+      osc.start(t0 + i * 0.075); osc.stop(t0 + i * 0.075 + 0.45);
+    });
+  }
+
+  function fireworkLaunch() {
+    if (!ctx || muted) return;
+    const t0 = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(360, t0);
+    osc.frequency.exponentialRampToValueAtTime(980, t0 + 0.45);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.001, t0);
+    g.gain.linearRampToValueAtTime(0.07, t0 + 0.1);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.48);
+    osc.connect(g).connect(master);
+    osc.start(t0); osc.stop(t0 + 0.5);
+  }
+
+  function fireworkPop() {
+    if (!ctx || muted) return;
+    noiseBurst(0.28, 1200, 180, 0.25, 0.7);
+    const t0 = ctx.currentTime;
+    const notes = [880, 1174.66, 1318.5, 1567.98];
+    notes.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = f * (0.98 + Math.random() * 0.04);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.07, t0 + idx * 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0008, t0 + idx * 0.04 + 0.55);
+      osc.connect(g).connect(master);
+      osc.start(t0 + idx * 0.04); osc.stop(t0 + idx * 0.04 + 0.58);
+    });
+  }
+
+  // Crystal music-box note
+  function bellNote(freq, startTime, dur = 0.9, vol = 0.14) {
+    if (!ctx || muted) return;
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    osc1.type = 'sine'; osc1.frequency.value = freq;
+    osc2.type = 'sine'; osc2.frequency.value = freq * 2;
+    const g1 = ctx.createGain();
+    const g2 = ctx.createGain();
+    g1.gain.setValueAtTime(0.0001, startTime);
+    g1.gain.linearRampToValueAtTime(vol, startTime + 0.012);
+    g1.gain.exponentialRampToValueAtTime(0.0006, startTime + dur);
+    g2.gain.setValueAtTime(0.0001, startTime);
+    g2.gain.linearRampToValueAtTime(vol * 0.28, startTime + 0.01);
+    g2.gain.exponentialRampToValueAtTime(0.0004, startTime + dur * 0.55);
+    osc1.connect(g1).connect(master);
+    osc2.connect(g2).connect(master);
+    osc1.start(startTime); osc1.stop(startTime + dur + 0.05);
+    osc2.start(startTime); osc2.stop(startTime + dur * 0.6 + 0.05);
+  }
+
+  // Gentle Music Box: "Happy Birthday" in C major (one octave higher for music-box sparkle)
+  function playBirthdayMusicBox() {
+    ensureCtx();
+    if (!ctx || muted || musicPlaying) return;
+    musicPlaying = true;
+    const N = {
+      G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99,
+      C4: 261.63, F4: 349.23, E4: 329.63
+    };
+    const beat = 0.44;
+    const melody = [
+      [N.G4, 0.75], [N.G4, 0.25], [N.A4, 1], [N.G4, 1], [N.C5, 1], [N.B4, 2],
+      [N.G4, 0.75], [N.G4, 0.25], [N.A4, 1], [N.G4, 1], [N.D5, 1], [N.C5, 2],
+      [N.G4, 0.75], [N.G4, 0.25], [N.G5, 1], [N.E5, 1], [N.C5, 1], [N.B4, 1], [N.A4, 1.5],
+      [N.F5, 0.75], [N.F5, 0.25], [N.E5, 1], [N.C5, 1], [N.D5, 1], [N.C5, 2.4],
+    ];
+    let t = ctx.currentTime + 0.15;
+    for (let i = 0; i < melody.length; i++) {
+      const [freq, beats] = melody[i];
+      bellNote(freq * 2, t, Math.max(0.7, beats * beat * 1.35), 0.11);
+      // soft warm harmony on key downbeats
+      if (i === 4 || i === 11 || i === 23) bellNote(N.C5, t, 1.4, 0.055);
+      if (i === 5) bellNote(N.G4, t, 1.2, 0.05);
+      if (i === 18) bellNote(N.F4, t, 1.2, 0.05);
+      t += beats * beat;
+    }
+    const totalMs = Math.ceil((t - ctx.currentTime + 0.6) * 1000);
+    duckBgm(true);
+    setTimeout(() => { musicPlaying = false; duckBgm(false); }, totalMs);
+  }
+
+  // ---- Soft Original Healing Music-Box & Felt-Piano BGM ("Sunset Island Lullaby" in F major) ----
+  let bgmStarted = false;
+  let bgmDucking = false;
+  let bgmBus = null;
+  let bgmTimer = null;
+  const BGM_VOL_NORMAL = 0.85;
+  const BGM_VOL_DUCK = 0.14;
+
+  function ensureBgmBus() {
+    if (!ctx || bgmBus) return;
+    bgmBus = ctx.createGain();
+    bgmBus.gain.setValueAtTime(0.0001, ctx.currentTime);
+
+    // Subtle dreamy echo tail so the music box sounds warm and spacious
+    const delay = ctx.createDelay(1.0);
+    delay.delayTime.value = 0.36;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1750;
+    const fb = ctx.createGain();
+    fb.gain.value = 0.28;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.34;
+
+    bgmBus.connect(master);
+    bgmBus.connect(delay);
+    delay.connect(lp);
+    lp.connect(fb);
+    fb.connect(delay);
+    lp.connect(wet);
+    wet.connect(master);
+  }
+
+  function applyBgmVolume(rampSec = 0.45) {
+    if (!ctx || !bgmBus) return;
+    const now = ctx.currentTime;
+    const target = muted ? 0.0001 : (bgmDucking ? BGM_VOL_DUCK : BGM_VOL_NORMAL);
+    bgmBus.gain.cancelScheduledValues(now);
+    bgmBus.gain.setValueAtTime(Math.max(0.0001, bgmBus.gain.value), now);
+    bgmBus.gain.linearRampToValueAtTime(target, now + rampSec);
+  }
+
+  function duckBgm(duck) {
+    bgmDucking = duck;
+    applyBgmVolume(duck ? 0.5 : 1.4);
+  }
+
+  // Delicate music-box tine routed through dreamy bgmBus
+  function musicBoxNote(freq, startTime, dur = 1.4, vol = 0.055) {
+    if (!ctx || !bgmBus) return;
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    osc1.type = 'sine'; osc1.frequency.value = freq;
+    osc2.type = 'sine'; osc2.frequency.value = freq * 2.002; // tiny shimmer detune
+    const g1 = ctx.createGain();
+    const g2 = ctx.createGain();
+    g1.gain.setValueAtTime(0.0001, startTime);
+    g1.gain.linearRampToValueAtTime(vol, startTime + 0.015);
+    g1.gain.exponentialRampToValueAtTime(0.0005, startTime + dur);
+    g2.gain.setValueAtTime(0.0001, startTime);
+    g2.gain.linearRampToValueAtTime(vol * 0.22, startTime + 0.01);
+    g2.gain.exponentialRampToValueAtTime(0.0004, startTime + dur * 0.45);
+    osc1.connect(g1).connect(bgmBus);
+    osc2.connect(g2).connect(bgmBus);
+    osc1.start(startTime); osc1.stop(startTime + dur + 0.06);
+    osc2.start(startTime); osc2.stop(startTime + dur * 0.5 + 0.06);
+  }
+
+  // Soft warm felt-piano accompaniment voice
+  function warmPadNote(freq, startTime, dur = 2.4, vol = 0.032) {
+    if (!ctx || !bgmBus) return;
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(920, startTime);
+    lp.frequency.exponentialRampToValueAtTime(380, startTime + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, startTime);
+    g.gain.linearRampToValueAtTime(vol, startTime + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.0005, startTime + dur);
+    osc.connect(lp).connect(g).connect(bgmBus);
+    osc.start(startTime); osc.stop(startTime + dur + 0.08);
+  }
+
+  function startBgm() {
+    ensureCtx();
+    ensureBgmBus();
+    if (bgmStarted) {
+      applyBgmVolume(0.6);
+      return;
+    }
+    bgmStarted = true;
+    // Gentle 2.4s fade-in right inside the user's tap gesture
+    applyBgmVolume(2.4);
+
+    // 16-bar original healing melody in F major (warm sunset-island lullaby)
+    const F = {
+      F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08, C4: 261.63, D4: 293.66, E4: 329.63,
+      F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, C5: 523.25, D5: 587.33, E5: 659.25,
+      F5: 698.46, G5: 783.99, A5: 880.00, Bb5: 932.33, C6: 1046.50,
+    };
+
+    // Each bar = 8 eighth-note steps (stepMs = 420ms -> ~71 BPM, calm & unhurried)
+    // Format per bar: { bass: [root, 5th, 3rd/7th, 5th], mel: [step0..step7] (null = hold/rest) }
+    const BARS = [
+      // Section A: warm orange-sea sunset
+      { bass: [F.F3, F.C4, F.A4, F.C4], mel: [F.A5, null, F.G5, F.F5, F.C5, null, F.D5, null] },
+      { bass: [F.E4/2, F.C4, F.G4, F.C4], mel: [F.E5, null, null, F.G5, F.C5, null, null, null] },
+      { bass: [F.D4/2, F.A3, F.F4, F.A3], mel: [F.F5, null, F.E5, F.D5, F.A4, null, F.C5, null] },
+      { bass: [F.A3, F.E4, F.C5, F.E4], mel: [F.C5, null, null, null, null, null, null, null] },
+      { bass: [F.Bb3, F.F4, F.D5, F.F4], mel: [F.D5, null, F.E5, F.F5, F.A5, null, F.G5, null] },
+      { bass: [F.A3, F.F4, F.C5, F.F4], mel: [F.F5, null, null, F.E5, F.C5, null, null, null] },
+      { bass: [F.G3, F.D4, F.Bb4, F.D4], mel: [F.D5, null, F.F5, null, F.G5, null, F.A5, null] },
+      { bass: [F.C4, F.G4, F.E4, F.G4], mel: [F.G5, null, null, null, null, null, null, null] },
+      // Section B: gentle smile & starry glow
+      { bass: [F.Bb3, F.F4, F.D5, F.F4], mel: [F.A5, null, F.Bb5, F.A5, F.G5, null, F.F5, null] },
+      { bass: [F.C4, F.G4, F.E5, F.G4], mel: [F.G5, null, null, F.A5, F.G5, null, F.E5, null] },
+      { bass: [F.A3, F.E4, F.C5, F.E4], mel: [F.F5, null, F.G5, F.A5, F.C6, null, F.A5, null] },
+      { bass: [F.D4, F.A4, F.F4, F.A4], mel: [F.G5, null, F.F5, null, F.D5, null, null, null] },
+      { bass: [F.G3, F.D4, F.Bb4, F.D4], mel: [F.Bb5, null, F.A5, F.G5, F.F5, null, F.D5, null] },
+      { bass: [F.A3, F.F4, F.C5, F.F4], mel: [F.C5, null, F.F5, null, F.A5, null, F.G5, null] },
+      { bass: [F.G3, F.D4, F.C4, F.G4], mel: [F.F5, null, F.G5, null, F.E5, null, F.G5, null] },
+      { bass: [F.F3, F.C4, F.A4, F.E5], mel: [F.F5, null, null, null, null, null, null, null] },
+    ];
+
+    const stepMs = 420;
+    let totalStep = 0;
+
+    const tick = () => {
+      if (ctx && !muted && !document.hidden && ctx.state === 'running') {
+        const barIdx = Math.floor(totalStep / 8) % BARS.length;
+        const s = totalStep % 8;
+        const bar = BARS[barIdx];
+        const t = ctx.currentTime + 0.03;
+
+        // Warm accompaniment on quarter beats (steps 0, 2, 4, 6)
+        if (s % 2 === 0) {
+          const bFreq = bar.bass[s / 2];
+          if (bFreq) {
+            warmPadNote(bFreq, t, s === 0 ? 3.2 : 1.9, s === 0 ? 0.036 : 0.024);
+          }
+        }
+        // Crystal music-box melody
+        const mFreq = bar.mel[s];
+        if (mFreq) {
+          // Slight natural velocity phrasing
+          const vel = (s === 0 || s === 4) ? 0.056 : 0.044;
+          musicBoxNote(mFreq, t, 1.85, vel);
+        }
+      }
+      totalStep++;
+    };
+
+    tick();
+    bgmTimer = setInterval(tick, stepMs);
+  }
+
+  return {
+    unlock() { ensureCtx(); startAmbient(); },
+    startBgm,
+    whoosh, plop, thock, chime, fireworkLaunch, fireworkPop, playBirthdayMusicBox,
+    setPaused(p) {
+      if (!ctx) return;
+      if (p) {
+        if (ctx.state === 'running') ctx.suspend().catch(() => {});
+      } else {
+        if (!muted && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      }
+    },
+    setMuted(m) {
+      muted = m;
+      if (master) master.gain.value = m ? 0 : 0.78;
+      applyBgmVolume(0.2);
+    },
+    get muted() { return muted; },
+  };
+})();
+
+const muteBtn = document.getElementById('muteBtn');
+muteBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  AudioKit.unlock();
+  AudioKit.setMuted(!AudioKit.muted);
+  muteBtn.textContent = AudioKit.muted ? '🔇' : '🔊';
+});
+
+// ================================================================
+//  RENDERER / SCENE / CAMERA / SKY ATMOSPHERE
+// ================================================================
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const SKY_THEMES = {
+  day: {
+    label: '☀️ 白昼',
+    bg: new THREE.Color(0x8bc2ee),
+    fog: new THREE.Color(0x8bc2ee),
+    sunColor: new THREE.Color(0xfff3db),
+    sunInt: 2.5,
+    sunPos: new THREE.Vector3(6, 9, 4),
+    hemiSky: new THREE.Color(0xc9e2ff),
+    hemiGnd: new THREE.Color(0x4b6e3c),
+    hemiInt: 0.95,
+    starAlpha: 0,
+    fireflyAlpha: 0,
+  },
+  sunset: {
+    label: '🌅 橘子海',
+    bg: new THREE.Color(0xe99d88),
+    fog: new THREE.Color(0xdc9288),
+    sunColor: new THREE.Color(0xffbc78),
+    sunInt: 2.42,
+    sunPos: new THREE.Vector3(-8, 4.4, 6),
+    hemiSky: new THREE.Color(0xffd2b8),
+    hemiGnd: new THREE.Color(0x523f56),
+    hemiInt: 0.90,
+    starAlpha: 0.22,
+    fireflyAlpha: 0.42,
+  },
+  night: {
+    label: '🌌 星空',
+    bg: new THREE.Color(0x0c1428),
+    fog: new THREE.Color(0x101c36),
+    sunColor: new THREE.Color(0x98baff),
+    sunInt: 0.85,
+    sunPos: new THREE.Vector3(-5, 8.5, -5),
+    hemiSky: new THREE.Color(0x3a528a),
+    hemiGnd: new THREE.Color(0x16222c),
+    hemiInt: 0.62,
+    starAlpha: 0.95,
+    fireflyAlpha: 1.0,
+  },
+};
+let skyMode = 'sunset';
+const SKY_ORDER = ['sunset', 'night', 'day'];
+
+scene.background = SKY_THEMES.sunset.bg.clone();
+scene.fog = new THREE.Fog(SKY_THEMES.sunset.fog.clone(), 28, 78);
+
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 200);
+function updateDefaultCamera() {
+  const isPortrait = innerHeight > innerWidth;
+  camera.position.set(isPortrait ? 10.6 : 8.8, isPortrait ? 7.6 : 6.3, isPortrait ? 10.6 : 8.8);
+}
+updateDefaultCamera();
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.2, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxDistance = 32;
+controls.minDistance = 4.2;
+controls.maxPolarAngle = Math.PI * 0.48;
+
+const sun = new THREE.DirectionalLight(0xffbc78, 2.42);
+sun.position.copy(SKY_THEMES.sunset.sunPos);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -10; sun.shadow.camera.right = 10;
+sun.shadow.camera.top = 10; sun.shadow.camera.bottom = -10;
+scene.add(sun);
+
+const hemi = new THREE.HemisphereLight(0xffd2b8, 0x523f56, 0.90);
+scene.add(hemi);
+
+// ---- Soft radial dot texture for stars & fireflies ----
+function makeGlowTexture(inner = '#ffffff', outer = 'rgba(255,255,255,0)') {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  g.addColorStop(0, inner);
+  g.addColorStop(0.4, inner);
+  g.addColorStop(1, outer);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+const glowTex = makeGlowTexture('#fffdf5', 'rgba(255,245,200,0)');
+
+// ---- Starry dome ----
+const starCount = 320;
+const starPos = new Float32Array(starCount * 3);
+for (let i = 0; i < starCount; i++) {
+  const r = 34 + Math.random() * 24;
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.random() * Math.PI * 0.48;
+  starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+  starPos[i * 3 + 1] = r * Math.cos(phi) + 2;
+  starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+}
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+const starMat = new THREE.PointsMaterial({
+  map: glowTex, color: 0xfff3d4, size: 0.72,
+  transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+const starsMesh = new THREE.Points(starGeo, starMat);
+scene.add(starsMesh);
+
+// ---- Hidden "12·10" Constellation in Night Sky (no spoilers!) ----
+const constellationGrp = new THREE.Group();
+const cGlyphs = [
+  // '1'
+  [[[-5.8, 1.3], [-5.4, 1.6]], [[-5.4, 1.6], [-5.4, -1.4]]],
+  // '2'
+  [[[-3.8, 1.2], [-3.2, 1.6]], [[-3.2, 1.6], [-2.2, 1.5]], [[-2.2, 1.5], [-1.9, 0.8]],
+   [[-1.9, 0.8], [-2.3, 0.1]], [[-2.3, 0.1], [-3.8, -1.4]], [[-3.8, -1.4], [-1.8, -1.4]]],
+  // '·' (center dot as tiny diamond)
+  [[[-0.4, 0.2], [-0.2, 0.4]], [[-0.2, 0.4], [0.0, 0.2]], [[0.0, 0.2], [-0.2, 0.0]], [[-0.2, 0.0], [-0.4, 0.2]]],
+  // '1'
+  [[[1.2, 1.3], [1.6, 1.6]], [[1.6, 1.6], [1.6, -1.4]]],
+  // '0'
+  [[[3.4, 1.6], [4.6, 1.6]], [[4.6, 1.6], [5.1, 0.8]], [[5.1, 0.8], [5.1, -0.6]],
+   [[5.1, -0.6], [4.6, -1.4]], [[4.6, -1.4], [3.4, -1.4]], [[3.4, -1.4], [2.9, -0.6]],
+   [[2.9, -0.6], [2.9, 0.8]], [[2.9, 0.8], [3.4, 1.6]]],
+];
+const cStarCoords = [];
+const cLineCoords = [];
+const cSeen = new Set();
+for (const glyph of cGlyphs) {
+  for (const [p1, p2] of glyph) {
+    cLineCoords.push(p1[0], p1[1], 0, p2[0], p2[1], 0);
+    for (const pt of [p1, p2]) {
+      const k = pt[0].toFixed(2) + ',' + pt[1].toFixed(2);
+      if (!cSeen.has(k)) {
+        cSeen.add(k);
+        cStarCoords.push(pt[0], pt[1], 0);
+      }
+    }
+  }
+}
+const cStarGeo = new THREE.BufferGeometry();
+cStarGeo.setAttribute('position', new THREE.Float32BufferAttribute(cStarCoords, 3));
+const cStarMat = new THREE.PointsMaterial({
+  map: glowTex, color: 0xffe8b0, size: 1.05,
+  transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+const cLineGeo = new THREE.BufferGeometry();
+cLineGeo.setAttribute('position', new THREE.Float32BufferAttribute(cLineCoords, 3));
+const cLineMat = new THREE.LineBasicMaterial({
+  color: 0xffdfa0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+constellationGrp.add(new THREE.Points(cStarGeo, cStarMat));
+constellationGrp.add(new THREE.LineSegments(cLineGeo, cLineMat));
+constellationGrp.position.set(0, 12.2, -20);
+constellationGrp.scale.setScalar(1.05);
+constellationGrp.lookAt(0, 2.5, 0);
+scene.add(constellationGrp);
+
+// ---- Drifting warm fireflies around island ----
+const ffCount = 34;
+const ffData = [];
+const ffPos = new Float32Array(ffCount * 3);
+for (let i = 0; i < ffCount; i++) {
+  const a = Math.random() * Math.PI * 2;
+  const rad = 0.6 + Math.random() * 3.1;
+  const base = {
+    x: Math.cos(a) * rad,
+    y: 0.7 + Math.random() * 1.9,
+    z: Math.sin(a) * rad,
+    ph: Math.random() * Math.PI * 2,
+    sp: 0.6 + Math.random() * 0.9,
+  };
+  ffData.push(base);
+  ffPos[i * 3] = base.x; ffPos[i * 3 + 1] = base.y; ffPos[i * 3 + 2] = base.z;
+}
+const ffGeo = new THREE.BufferGeometry();
+ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+const ffMat = new THREE.PointsMaterial({
+  map: glowTex, color: 0xffe27a, size: 0.24,
+  transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+const firefliesMesh = new THREE.Points(ffGeo, ffMat);
+scene.add(firefliesMesh);
+
+const skyBtn = document.getElementById('skyBtn');
+function setSkyMode(mode) {
+  skyMode = mode;
+  skyBtn.textContent = SKY_THEMES[mode].label;
+}
+skyBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  AudioKit.unlock();
+  const next = SKY_ORDER[(SKY_ORDER.indexOf(skyMode) + 1) % SKY_ORDER.length];
+  setSkyMode(next);
+  AudioKit.plop();
+});
+
+const clock = new THREE.Clock();
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+
+const GRASS_Y = 0.47;
+const WATER_Y = -1.95;
+const ISLAND_TOP_R = 3.05;
+
+const wobbleTrees = new Map();
+let boatPivot = null, boatAngle = 0, boatBaseRadius = 2.6;
+
+// ================================================================
+//  HUD / UI HELPERS
+// ================================================================
+const questPill = document.getElementById('questPill');
+const questText = document.getElementById('questText');
+const efillEl = document.getElementById('efill');
+const energyLabelEl = document.getElementById('i-energy');
+const msgEl = document.getElementById('msg');
+const bannerEl = document.getElementById('banner');
+const bagEl = document.getElementById('bag');
+const woodEl = document.getElementById('i-wood');
+const stoneEl = document.getElementById('i-stone');
+const berryEl = document.getElementById('i-berry');
+const fireBtn = document.getElementById('fireBtn');
+const fireLabel = document.getElementById('fireLabel');
+const celebrateBtn = document.getElementById('celebrateBtn');
+const cardBtn = document.getElementById('cardBtn');
+const cardModal = document.getElementById('cardModal');
+
+let msgTimer = null;
+function showMsg(text, dur = 2600) {
+  msgEl.textContent = text;
+  msgEl.classList.add('show');
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => { msgEl.classList.remove('show'); }, dur);
+}
+
+function openCard() { cardModal.classList.add('open'); }
+function closeCard() { cardModal.classList.remove('open'); }
+cardBtn.addEventListener('click', (e) => { e.stopPropagation(); AudioKit.unlock(); openCard(); });
+document.getElementById('closeCardBtn').addEventListener('click', closeCard);
+document.getElementById('keepExploringBtn').addEventListener('click', closeCard);
+cardModal.addEventListener('click', (e) => { if (e.target === cardModal) closeCard(); });
+
+// ================================================================
+//  dsh-pet ANIMATION SYSTEM — WebP spritesheets (zero WebM / WeChat-safe)
+// ================================================================
+const PET_SHEET_META = {"待机呼吸休闲": {"file": "pet-sheets/idle.webp", "cols": 8, "rows": 10, "frames": 80, "fps": 8}, "开心小跑": {"file": "pet-sheets/walk.webp", "cols": 8, "rows": 10, "frames": 80, "fps": 8}, "螃蟹走路": {"file": "pet-sheets/crab.webp", "cols": 8, "rows": 10, "frames": 80, "fps": 8}, "原地左转奔跑": {"file": "pet-sheets/spin_run.webp", "cols": 8, "rows": 10, "frames": 80, "fps": 8}, "睡觉-开始": {"file": "pet-sheets/sleep_start.webp", "cols": 8, "rows": 10, "frames": 80, "fps": 8}, "睡觉-循环": {"file": "pet-sheets/sleep_loop.webp", "cols": 8, "rows": 10, "frames": 80, "fps": 8}, "睡觉-起来": {"file": "pet-sheets/sleep_wake.webp", "cols": 8, "rows": 10, "frames": 80, "fps": 8}, "点击回应-开心跃动": {"file": "pet-sheets/click_happy.webp", "cols": 8, "rows": 10, "frames": 80, "fps": 8}, "点击回应-害羞惊讶": {"file": "pet-sheets/click_shy.webp", "cols": 8, "rows": 10, "frames": 80, "fps": 8}, "点击回应-傲娇生气": {"file": "pet-sheets/click_angry.webp", "cols": 8, "rows": 10, "frames": 80, "fps": 8}, "点击回应-元气挥手": {"file": "pet-sheets/click_wave.webp", "cols": 8, "rows": 10, "frames": 80, "fps": 8}, "点击回应-挠痒咯咯笑": {"file": "pet-sheets/click_tickle.webp", "cols": 8, "rows": 10, "frames": 80, "fps": 8}, "原地敲击桌面互动": {"file": "pet-sheets/chop.webp", "cols": 8, "rows": 10, "frames": 80, "fps": 8}, "放烟花": {"file": "pet-sheets/firework.webp", "cols": 8, "rows": 10, "frames": 80, "fps": 8}, "超大伸懒腰": {"file": "pet-sheets/stretch.webp", "cols": 8, "rows": 10, "frames": 80, "fps": 8}, "哈欠连天": {"file": "pet-sheets/yawn.webp", "cols": 8, "rows": 10, "frames": 80, "fps": 8}};
+const ANIM = {
+  idle: '待机呼吸休闲',
+  walk: '开心小跑',
+  crab: '螃蟹走路',
+  spinRun: '原地左转奔跑',
+  sleepStart: '睡觉-开始',
+  sleepLoop: '睡觉-循环',
+  sleepWake: '睡觉-起来',
+  clicks: ['点击回应-开心跃动', '点击回应-害羞惊讶', '点击回应-傲娇生气', '点击回应-元气挥手', '点击回应-挠痒咯咯笑'],
+  dancePool: ['点击回应-开心跃动', '点击回应-元气挥手', '原地左转奔跑', '点击回应-挠痒咯咯笑', '放烟花'],
+  livelyPool: ['点击回应-开心跃动', '点击回应-元气挥手', '点击回应-害羞惊讶', '点击回应-挠痒咯咯笑', '超大伸懒腰', '原地左转奔跑'],
+  chop: '原地敲击桌面互动',
+  happy: '点击回应-开心跃动',
+  firework: '放烟花',
+  stretch: '超大伸懒腰',
+  yawn: '哈欠连天',
+};
+
+const petTexLoader = new THREE.TextureLoader();
+const baseSheetCache = new Map(); // name -> { img, ready, callbacks }
+const actorSheetCache = new Map(); // ownerId:name -> { tex, meta, ready }
+
+function setSheetFrame(tex, meta, frameIdx) {
+  const f = ((frameIdx % meta.frames) + meta.frames) % meta.frames;
+  const col = f % meta.cols;
+  const row = Math.floor(f / meta.cols);
+  tex.offset.set(col / meta.cols, 1 - (row + 1) / meta.rows);
+}
+
+function getPetSheet(name, onload, ownerId = 'main') {
+  const meta = PET_SHEET_META[name] || PET_SHEET_META[ANIM.idle];
+  const key = ownerId + ':' + name;
+  let entry = actorSheetCache.get(key);
+  if (entry) {
+    if (entry.ready && onload) onload(entry);
+    return entry;
+  }
+
+  const tex = new THREE.Texture();
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.repeat.set(1 / meta.cols, 1 / meta.rows);
+  setSheetFrame(tex, meta, 0);
+
+  entry = { tex, meta, ready: false };
+  actorSheetCache.set(key, entry);
+
+  const applyImg = (img) => {
+    tex.image = img;
+    tex.needsUpdate = true;
+    entry.ready = true;
+    if (onload) onload(entry);
+  };
+
+  let base = baseSheetCache.get(name);
+  if (base) {
+    if (base.ready) applyImg(base.img);
+    else base.callbacks.push(applyImg);
+  } else {
+    base = { img: null, ready: false, callbacks: [applyImg] };
+    baseSheetCache.set(name, base);
+    petTexLoader.load(
+      meta.file,
+      (loadedTex) => {
+        base.img = loadedTex.image;
+        base.ready = true;
+        for (const cb of base.callbacks) cb(base.img);
+        base.callbacks.length = 0;
+      },
+      undefined,
+      () => console.warn('pet sheet failed:', ownerId, name, meta.file)
+    );
+  }
+  return entry;
+}
+
+function resumeAllVideos() { /* no-op: all pet animations now use WebP spritesheets */ }
+
+const buddies = [];
+
+function buildPetMesh() {
+  return new THREE.Mesh(
+    new THREE.PlaneGeometry(1.36, 0.765),
+    new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, alphaTest: 0.02 })
+  );
+}
+
+function createActor(ownerId) {
+  const mesh = buildPetMesh();
+  const actor = {
+    id: ownerId,
+    kind: 'webm', // keep tag for compatibility with existing AI logic
+    mesh,
+    current: ANIM.idle,
+    activeEntry: null,
+    sheetFrame: 0,
+    sheetFrameT: 0,
+    once: false, onceT: 0, onceLimit: 0, hits: [], onOnceEnd: null,
+    facing: 1,
+    ai: { state: 'idle', timer: 2 + Math.random() * 3, target: null, restUntil: 0, workCount: 0 },
+  };
+  const entry = getPetSheet(ANIM.idle, (e) => {
+    if (actor.current !== ANIM.idle) return;
+    actor.activeEntry = e;
+    setSheetFrame(e.tex, e.meta, actor.sheetFrame);
+    mesh.material.map = e.tex;
+    mesh.material.needsUpdate = true;
+    if (ownerId === 'main') window.__onPetIdleReady && window.__onPetIdleReady();
+  }, ownerId);
+  actor.activeEntry = entry;
+  mesh.material.map = entry.tex;
+  return actor;
+}
+
+function actorPlay(actor, name, { once = false, limit = 0, onEnd = null, hitTimes = null } = {}) {
+  if (actor.kind === 'sheet') return; // guard: never overwrite pixel sheet!
+  actor.current = name;
+  actor.once = once;
+  actor.onceT = 0;
+  actor.onceLimit = limit;
+  actor.onOnceEnd = onEnd;
+  actor.hits = hitTimes ? hitTimes.map(x => ({ at: x.at, fn: x.fn, done: false })) : [];
+  actor.sheetFrame = 0;
+  actor.sheetFrameT = 0;
+  const entry = getPetSheet(name, (e) => {
+    if (actor.current !== name) return;
+    actor.activeEntry = e;
+    setSheetFrame(e.tex, e.meta, actor.sheetFrame);
+    actor.mesh.material.map = e.tex;
+    actor.mesh.material.needsUpdate = true;
+  }, actor.id);
+  actor.activeEntry = entry;
+  if (entry.ready) {
+    setSheetFrame(entry.tex, entry.meta, 0);
+    actor.mesh.material.map = entry.tex;
+    actor.mesh.material.needsUpdate = true;
+  }
+}
+
+function actorUpdateAnim(actor, dt) {
+  const entry = actor.activeEntry;
+  if (entry && entry.ready) {
+    actor.sheetFrameT += dt;
+    const frameDur = 1 / entry.meta.fps;
+    if (actor.sheetFrameT >= frameDur) {
+      const step = Math.floor(actor.sheetFrameT / frameDur);
+      actor.sheetFrameT -= step * frameDur;
+      if (actor.once && actor.onceLimit <= 0) {
+        actor.sheetFrame = Math.min(entry.meta.frames - 1, actor.sheetFrame + step);
+      } else {
+        actor.sheetFrame = (actor.sheetFrame + step) % entry.meta.frames;
+      }
+      setSheetFrame(entry.tex, entry.meta, actor.sheetFrame);
+    }
+  }
+  if (actor.once) {
+    actor.onceT += dt;
+    for (const h of actor.hits) {
+      if (!h.done && actor.onceT >= h.at) { h.done = true; h.fn && h.fn(); }
+    }
+    if (actor.onceLimit > 0 && actor.onceT >= actor.onceLimit) {
+      const cb = actor.onOnceEnd;
+      actorPlay(actor, ANIM.idle);
+      cb && cb();
+    }
+  }
+  actor.mesh.quaternion.copy(camera.quaternion);
+  actor.mesh.scale.x = Math.abs(actor.mesh.scale.x) * (actor.facing >= 0 ? 1 : -1);
+}
+
+let pet = null;
+function petPlay(name, opts = {}) { if (pet) actorPlay(pet, name, opts); }
+
+// ---- Floating speech bubble system (CanvasTexture sprite per actor) ----
+function createSpeechBubble(text) {
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  c.width = 512; c.height = 128;
+  ctx.font = 'bold 28px "PingFang SC", "Microsoft YaHei", sans-serif';
+  const tw = Math.min(440, ctx.measureText(text).width + 44);
+  const bx = (512 - tw) / 2, by = 22, bh = 68, r = 24;
+
+  // soft pill background
+  ctx.fillStyle = 'rgba(255, 252, 244, 0.94)';
+  ctx.strokeStyle = 'rgba(225, 180, 108, 0.75)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(bx + r, by);
+  ctx.lineTo(bx + tw - r, by);
+  ctx.quadraticCurveTo(bx + tw, by, bx + tw, by + r);
+  ctx.lineTo(bx + tw, by + bh - r);
+  ctx.quadraticCurveTo(bx + tw, by + bh, bx + tw - r, by + bh);
+  ctx.lineTo(256 + 12, by + bh);
+  ctx.lineTo(256, by + bh + 16);
+  ctx.lineTo(256 - 12, by + bh);
+  ctx.lineTo(bx + r, by + bh);
+  ctx.quadraticCurveTo(bx, by + bh, bx, by + bh - r);
+  ctx.lineTo(bx, by + r);
+  ctx.quadraticCurveTo(bx, by, bx + r, by);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#3a2c1e';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 256, by + bh / 2 + 1, 420);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const activeBubbles = [];
+function sayBubble(actor, text, dur = 3.6) {
+  if (!actor || !actor.mesh) return;
+  // remove existing bubble on this actor
+  for (let i = activeBubbles.length - 1; i >= 0; i--) {
+    if (activeBubbles[i].actor === actor) {
+      actor.mesh.parent.remove(activeBubbles[i].sprite);
+      activeBubbles[i].sprite.material.map.dispose();
+      activeBubbles.splice(i, 1);
+    }
+  }
+  const tex = createSpeechBubble(text);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: tex, transparent: true, depthWrite: false, opacity: 1
+  }));
+  sprite.scale.set(2.15, 0.54, 1);
+  sprite.position.set(actor.mesh.position.x, actor.mesh.position.y + 0.72, actor.mesh.position.z);
+  actor.mesh.parent.add(sprite);
+  activeBubbles.push({ actor, sprite, life: 0, maxLife: dur });
+}
+
+// ================================================================
+//  LOADER & WORLD SETUP
+// ================================================================
+const loadFillEl = document.getElementById('loadFill');
+const loadTextEl = document.getElementById('loadText');
+const loadWrapEl = document.getElementById('loadWrap');
+const openGiftBtnEl = document.getElementById('openGiftBtn');
+let islandLoaded = false;
+let petIdleLoaded = false;
+let glbPct = 0;
+
+function refreshLoadUI() {
+  const totalPct = Math.min(100, Math.round(glbPct * 0.72 + (islandLoaded ? 8 : 0) + (petIdleLoaded ? 20 : 0)));
+  if (loadFillEl) loadFillEl.style.width = Math.max(8, totalPct) + '%';
+  if (islandLoaded && petIdleLoaded) {
+    if (loadTextEl) loadTextEl.textContent = '小岛已就绪 ✨';
+    if (openGiftBtnEl) { openGiftBtnEl.disabled = false; openGiftBtnEl.textContent = '轻触拆开 ✨'; }
+    if (loadWrapEl) setTimeout(() => { loadWrapEl.style.opacity = '0.65'; }, 300);
+  } else {
+    if (loadTextEl) loadTextEl.textContent = `正在点亮小岛... ${totalPct}%`;
+  }
+}
+window.__onPetIdleReady = () => { petIdleLoaded = true; refreshLoadUI(); };
+// Fallback timer so button is never stuck disabled even on slow connections
+setTimeout(() => { if (islandLoaded && !petIdleLoaded) { petIdleLoaded = true; refreshLoadUI(); } }, 5000);
+
+const loader = new GLTFLoader();
+loader.load(
+  'island.glb',
+  (gltf) => {
+    glbPct = 100;
+    islandLoaded = true;
+    setup(gltf);
+    refreshLoadUI();
+  },
+  (xhr) => {
+    if (xhr.total > 0) {
+      glbPct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
+      refreshLoadUI();
+    }
+  },
+  (err) => {
+    if (loadTextEl) loadTextEl.textContent = '小岛加载失败，请刷新重试';
+    document.getElementById('tip').textContent = '小岛加载失败：' + err;
+  }
+);
+
+function setup(gltf) {
+  const island = gltf.scene;
+  scene.add(island);
+
+  const trees = [];
+  const rocks = [];
+  const grassMeshes = [];
+  island.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.receiveShadow = true;
+      if (/grass|top|island|ground/i.test(o.name) || (!/^tree_|^rock_|^boat|water/i.test(o.name) && o.position.y > -0.5)) {
+        grassMeshes.push(o);
+      }
+    }
+    if (/^tree_\d+(_trunk|_leaf_\d+)$/.test(o.name)) trees.push(o);
+    if (/^rock_\d+$/.test(o.name)) rocks.push(o);
+    if (o.name === 'boat') boatPivot = o;
+  });
+
+  const treeGroups = new Map();
+  for (const part of trees) {
+    const idx = parseInt(part.name.match(/^tree_(\d+)/)[1], 10);
+    if (!treeGroups.has(idx)) treeGroups.set(idx, { parts: [], x: 0, z: 0, hits: 0, alive: true, regrowT: 0 });
+    treeGroups.get(idx).parts.push(part);
+  }
+  for (const [, g] of treeGroups) {
+    const trunk = g.parts.find(p => p.name.endsWith('_trunk'));
+    if (trunk) { g.x = trunk.position.x; g.z = trunk.position.z; }
+  }
+  for (const r of rocks) r.userData.stones = 3;
+
+  // ---- Invisible flat click plane on island grass for tap-to-walk ----
+  const walkPlane = new THREE.Mesh(
+    new THREE.CircleGeometry(ISLAND_TOP_R - 0.15, 32),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  walkPlane.rotation.x = -Math.PI / 2;
+  walkPlane.position.y = GRASS_Y + 0.02;
+  walkPlane.name = 'walk_ground';
+  island.add(walkPlane);
+
+  // ---- Tap-to-walk ground marker ----
+  const walkRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.16, 0.24, 28),
+    new THREE.MeshBasicMaterial({ color: 0xffe49c, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
+  );
+  walkRing.rotation.x = -Math.PI / 2;
+  walkRing.position.y = GRASS_Y + 0.04;
+  island.add(walkRing);
+  let walkRingT = 0;
+  function showWalkRing(x, z) {
+    walkRing.position.set(x, GRASS_Y + 0.04, z);
+    walkRing.scale.setScalar(0.6);
+    walkRing.material.opacity = 0.85;
+    walkRingT = 0.7;
+  }
+
+  // ---- Leaves ----
+  const leafGeometry = new THREE.PlaneGeometry(0.14, 0.2);
+  const leafMaterials = [0x3a8a2e, 0x4da03a, 0x2f7a28, 0x6ab04c].map(c =>
+    new THREE.MeshStandardMaterial({
+      color: c, side: THREE.DoubleSide, transparent: true,
+      roughness: 0.9, emissive: c, emissiveIntensity: 0.15, opacity: 1,
+    })
+  );
+  const leaves = [], leafPool = [];
+  function acquireLeaf() {
+    let entry = leafPool.pop();
+    if (!entry) {
+      const mat = leafMaterials[Math.floor(Math.random() * leafMaterials.length)].clone();
+      entry = { mesh: new THREE.Mesh(leafGeometry, mat) };
+    }
+    const m = leafMaterials[Math.floor(Math.random() * leafMaterials.length)];
+    entry.mesh.material.color.copy(m.color);
+    entry.mesh.material.emissive.copy(m.color);
+    entry.mesh.material.opacity = 1;
+    return entry;
+  }
+  function spawnLeaves(treeGroup, count = 9) {
+    const crownPart = treeGroup.parts.find(p => p.name.includes('_leaf_')) || treeGroup.parts[0];
+    const crown = new THREE.Vector3();
+    crownPart.getWorldPosition(crown);
+    for (let i = 0; i < count; i++) {
+      const entry = acquireLeaf();
+      const mesh = entry.mesh;
+      mesh.position.set(
+        crown.x + (Math.random() - 0.5) * 0.9,
+        crown.y + Math.random() * 0.5,
+        crown.z + (Math.random() - 0.5) * 0.9
+      );
+      mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+      scene.add(mesh);
+      const rr = Math.hypot(mesh.position.x, mesh.position.z);
+      const onGrass = rr < ISLAND_TOP_R;
+      leaves.push({
+        mesh,
+        vel: new THREE.Vector3((Math.random() - 0.5) * 0.5, -0.2 - Math.random() * 0.3, (Math.random() - 0.5) * 0.5),
+        swayPhase: Math.random() * Math.PI * 2,
+        swayAmp: 0.4 + Math.random() * 0.5,
+        spin: new THREE.Vector3((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3),
+        life: 0, maxLife: 2.5 + Math.random() * 0.8,
+        groundKind: onGrass ? 'grass' : 'water',
+        baseY: onGrass ? GRASS_Y : WATER_Y,
+        rippled: false,
+      });
+    }
+  }
+  function updateLeaves(dt) {
+    for (let i = leaves.length - 1; i >= 0; i--) {
+      const L = leaves[i];
+      L.life += dt;
+      L.vel.y = Math.max(L.vel.y - dt * 1.2, -1.1);
+      L.mesh.position.addScaledVector(L.vel, dt);
+      L.mesh.position.x += Math.sin(L.life * 5 + L.swayPhase) * L.swayAmp * dt;
+      L.mesh.position.z += Math.cos(L.life * 4 + L.swayPhase) * L.swayAmp * dt * 0.6;
+      L.mesh.rotation.x += L.spin.x * dt;
+      L.mesh.rotation.y += L.spin.y * dt;
+      L.mesh.rotation.z += L.spin.z * dt;
+      const groundY = L.groundKind === 'grass' ? L.baseY + island.position.y : L.baseY;
+      const landed = L.mesh.position.y <= groundY;
+      if (landed && !L.rippled) {
+        L.rippled = true;
+        if (L.groundKind === 'water') { spawnRipple(L.mesh.position.x, L.mesh.position.z); AudioKit.plop(); }
+      }
+      const fade = landed ? Math.max(0, 1 - (L.life - L.maxLife + 0.6) * 2) : 1;
+      L.mesh.material.opacity = landed ? fade : Math.min(1, (L.maxLife - L.life) / 0.5);
+      if (landed) L.mesh.position.y = groundY;
+      if (L.life >= L.maxLife || (landed && fade <= 0)) {
+        scene.remove(L.mesh);
+        leafPool.push({ mesh: L.mesh });
+        leaves.splice(i, 1);
+      }
+    }
+  }
+
+  // ---- Ripples & Boat Wake ----
+  const rippleGeometry = new THREE.RingGeometry(0.9, 1.0, 36);
+  const rippleBaseMaterial = new THREE.MeshBasicMaterial({ color: 0xdff3ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+  const ripples = [], ripplePool = [];
+  function spawnRipple(x, z) {
+    let mesh = ripplePool.pop();
+    if (!mesh) { mesh = new THREE.Mesh(rippleGeometry, rippleBaseMaterial.clone()); mesh.rotation.x = -Math.PI / 2; }
+    mesh.position.set(x, WATER_Y + 0.05, z);
+    mesh.scale.setScalar(0.12);
+    mesh.material.opacity = 0.5;
+    scene.add(mesh);
+    ripples.push({ mesh, life: 0, maxLife: 1.4 });
+  }
+  function updateRipples(dt) {
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const R = ripples[i];
+      R.life += dt;
+      const k = R.life / R.maxLife;
+      if (k >= 1) { scene.remove(R.mesh); ripplePool.push(R.mesh); ripples.splice(i, 1); continue; }
+      const ease = 1 - Math.pow(1 - k, 3);
+      R.mesh.scale.setScalar(0.12 + ease * 1.3);
+      R.mesh.material.opacity = 0.5 * (1 - k);
+    }
+  }
+
+  const wakeGeometry = new THREE.CircleGeometry(0.5, 20);
+  const wakeBaseMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+  const wakeStreaks = [], wakePool = [];
+  let wakeTimer = 0;
+  function spawnWake() {
+    const a = -boatAngle;
+    const sternAngle = a + Math.PI;
+    const r = boatBaseRadius;
+    const x = Math.cos(sternAngle + Math.PI / 2) * r;
+    const z = Math.sin(sternAngle + Math.PI / 2) * r;
+    let mesh = wakePool.pop();
+    if (!mesh) { mesh = new THREE.Mesh(wakeGeometry, wakeBaseMaterial.clone()); mesh.rotation.x = -Math.PI / 2; }
+    mesh.position.set(x, WATER_Y + 0.07, z);
+    mesh.scale.setScalar(0.25);
+    mesh.rotation.z = -a;
+    mesh.material.opacity = 0.36;
+    scene.add(mesh);
+    wakeStreaks.push({ mesh, life: 0, maxLife: 2.0 });
+  }
+  function updateWake(dt) {
+    for (let i = wakeStreaks.length - 1; i >= 0; i--) {
+      const W = wakeStreaks[i];
+      W.life += dt;
+      const k = W.life / W.maxLife;
+      if (k >= 1) { scene.remove(W.mesh); wakePool.push(W.mesh); wakeStreaks.splice(i, 1); continue; }
+      W.mesh.scale.setScalar(0.25 + k * 1.05);
+      W.mesh.material.opacity = 0.36 * (1 - k) * (1 - k);
+    }
+  }
+
+  // ---- Wood chips & Drops ----
+  const chipGeometry = new THREE.BoxGeometry(0.05, 0.05, 0.05);
+  const chipMaterial = new THREE.MeshStandardMaterial({ color: 0x8a5a30, roughness: 0.9, transparent: true });
+  const chips = [], chipPool = [];
+  function spawnChips(x, y, z) {
+    for (let i = 0; i < 6; i++) {
+      let mesh = chipPool.pop();
+      if (!mesh) mesh = new THREE.Mesh(chipGeometry, chipMaterial.clone());
+      mesh.position.set(x, y, z);
+      mesh.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+      mesh.material.opacity = 1;
+      island.add(mesh);
+      chips.push({
+        mesh,
+        vel: new THREE.Vector3((Math.random() - 0.5) * 1.5, 1.2 + Math.random() * 1.1, (Math.random() - 0.5) * 1.5),
+        spin: new THREE.Vector3((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10),
+        life: 0, maxLife: 0.85,
+      });
+    }
+  }
+  function updateChips(dt) {
+    for (let i = chips.length - 1; i >= 0; i--) {
+      const C = chips[i];
+      C.life += dt;
+      if (C.life >= C.maxLife) { island.remove(C.mesh); chipPool.push(C.mesh); chips.splice(i, 1); continue; }
+      C.vel.y -= dt * 4;
+      C.mesh.position.addScaledVector(C.vel, dt);
+      C.mesh.rotation.x += C.spin.x * dt;
+      C.mesh.rotation.y += C.spin.y * dt;
+      if (C.mesh.position.y < GRASS_Y) C.mesh.position.y = GRASS_Y;
+      C.mesh.material.opacity = 1 - C.life / C.maxLife;
+    }
+  }
+
+  const dropDefs = {
+    wood: { color: 0x8a5a30, size: 0.11, field: 'wood' },
+    berry: { color: 0x8e44ad, size: 0.09, field: 'berry' },
+    stone: { color: 0x9aa0a8, size: 0.10, field: 'stone' },
+  };
+  const drops = [];
+  function spawnDrop(kind, x, y, z) {
+    const def = dropDefs[kind];
+    const mesh = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(def.size, 0),
+      new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.75 })
+    );
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    island.add(mesh);
+    const a = Math.random() * Math.PI * 2;
+    drops.push({
+      mesh, kind,
+      vel: new THREE.Vector3(Math.cos(a) * 1.1, 2.1 + Math.random() * 0.7, Math.sin(a) * 1.1),
+      spin: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6),
+      state: 'fly', t: 0, bounce: 0,
+    });
+  }
+  function updateDrops(dt) {
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const D = drops[i];
+      D.t += dt;
+      if (D.state === 'fly') {
+        D.vel.y -= dt * 5;
+        D.mesh.position.addScaledVector(D.vel, dt);
+        D.mesh.rotation.x += D.spin.x * dt;
+        D.mesh.rotation.y += D.spin.y * dt;
+        const rad = D.mesh.geometry.parameters.radius;
+        if (D.mesh.position.y <= GRASS_Y + rad) {
+          D.mesh.position.y = GRASS_Y + rad;
+          D.bounce++;
+          if (D.bounce <= 1) { D.vel.y = 1.1; D.vel.x *= 0.4; D.vel.z *= 0.4; AudioKit.plop(); }
+          else D.state = 'ground';
+        }
+        if (D.t > 2.2) D.state = 'ground';
+      } else if (D.state === 'ground') {
+        D.mesh.rotation.y += dt * 2;
+        if (D.t > 0.55) D.state = 'magnet';
+      } else {
+        const px = pet.mesh.position.x - D.mesh.position.x;
+        const pz = pet.mesh.position.z - D.mesh.position.z;
+        const d = Math.hypot(px, pz) || 0.001;
+        if (d < 0.22) {
+          island.remove(D.mesh);
+          gameState[dropDefs[D.kind].field]++;
+          AudioKit.chime();
+          updateUI();
+          drops.splice(i, 1);
+          continue;
+        }
+        const pull = Math.min(dt * 6.5, d * 3.2);
+        D.mesh.position.x += (px / d) * pull;
+        D.mesh.position.z += (pz / d) * pull;
+        D.mesh.position.y += (pet.mesh.position.y + 0.15 - D.mesh.position.y) * dt * 5;
+        D.mesh.rotation.y += dt * 10;
+      }
+    }
+  }
+
+  // ---- Campfire & Birthday Cake ----
+  let fire = null;
+  let cake = null;
+  const smokes = [], smokePool = [];
+  let smokeTimer = 0;
+
+  function buildCampfire() {
+    const grp = new THREE.Group();
+    const M = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 });
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2;
+      const st = new THREE.Mesh(new THREE.IcosahedronGeometry(0.07, 0), M(0x8a8f96));
+      st.position.set(Math.cos(a) * 0.28, 0.04, Math.sin(a) * 0.28);
+      grp.add(st);
+    }
+    for (let i = 0; i < 3; i++) {
+      const a = i / 3 * Math.PI;
+      const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.5), M(0x6b4a2a));
+      lg.rotation.z = Math.PI / 2.5; lg.rotation.y = a; lg.position.y = 0.11;
+      grp.add(lg);
+    }
+    const fl1 = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.48, 10),
+      new THREE.MeshBasicMaterial({ color: 0xff8c2e, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false }));
+    fl1.position.y = 0.34; grp.add(fl1);
+    const fl2 = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.32, 10),
+      new THREE.MeshBasicMaterial({ color: 0xffd85a, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
+    fl2.position.y = 0.32; grp.add(fl2);
+    const light = new THREE.PointLight(0xff9e45, 3.0, 9, 1.8);
+    light.position.y = 0.6; grp.add(light);
+    return { grp, fl1, fl2, light };
+  }
+
+  function buildBirthdayCake() {
+    const grp = new THREE.Group();
+    grp.name = 'birthday_cake';
+    const plate = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.42, 0.38, 0.04, 24),
+      new THREE.MeshStandardMaterial({ color: 0xfff8ee, roughness: 0.35 })
+    );
+    plate.position.y = 0.02; plate.name = 'birthday_cake'; grp.add(plate);
+
+    const tier1 = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.34, 0.35, 0.22, 24),
+      new THREE.MeshStandardMaterial({ color: 0xffe4c4, emissive: 0x2a1a0c, roughness: 0.55 })
+    );
+    tier1.position.y = 0.15; tier1.name = 'birthday_cake'; grp.add(tier1);
+
+    const frosting1 = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.355, 0.355, 0.06, 24),
+      new THREE.MeshStandardMaterial({ color: 0xfff7f0, emissive: 0x26201a, roughness: 0.4 })
+    );
+    frosting1.position.y = 0.25; frosting1.name = 'birthday_cake'; grp.add(frosting1);
+
+    const tier2 = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.22, 0.23, 0.18, 24),
+      new THREE.MeshStandardMaterial({ color: 0xffc6d0, emissive: 0x2c141c, roughness: 0.5 })
+    );
+    tier2.position.y = 0.35; tier2.name = 'birthday_cake'; grp.add(tier2);
+
+    const frosting2 = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.232, 0.232, 0.05, 24),
+      new THREE.MeshStandardMaterial({ color: 0xfff9f4, emissive: 0x26201a, roughness: 0.38 })
+    );
+    frosting2.position.y = 0.44; frosting2.name = 'birthday_cake'; grp.add(frosting2);
+
+    // cute strawberries around tier 1
+    const berryMat = new THREE.MeshStandardMaterial({ color: 0xe84359, roughness: 0.45 });
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const sb = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), berryMat);
+      sb.position.set(Math.cos(a) * 0.28, 0.295, Math.sin(a) * 0.28);
+      sb.name = 'birthday_cake';
+      grp.add(sb);
+    }
+
+    // 3 glowing candles
+    const flames = [];
+    const candleColors = [0xffe066, 0x8ad8ff, 0xff9ec4];
+    const offsets = [[0, 0], [-0.09, 0.06], [0.09, 0.06]];
+    offsets.forEach(([cx, cz], idx) => {
+      const stick = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.018, 0.018, 0.17, 10),
+        new THREE.MeshStandardMaterial({ color: candleColors[idx], roughness: 0.4 })
+      );
+      stick.position.set(cx, 0.54, cz);
+      stick.name = 'birthday_cake';
+      grp.add(stick);
+
+      const flame = new THREE.Mesh(
+        new THREE.ConeGeometry(0.028, 0.085, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      flame.position.set(cx, 0.66, cz);
+      flame.name = 'birthday_cake';
+      grp.add(flame);
+      flames.push(flame);
+    });
+
+    const light = new THREE.PointLight(0xffcf70, 1.8, 5, 2);
+    light.position.y = 0.78;
+    grp.add(light);
+
+    grp.scale.setScalar(0.01);
+    return { grp, flames, light, popT: 0, wishT: 0 };
+  }
+
+  function ensureCakeSpawned() {
+    if (cake) return;
+    cake = buildBirthdayCake();
+    cake.grp.position.set(0.0, GRASS_Y, 0.85);
+    island.add(cake.grp);
+    pickables.push(cake.grp);
+  }
+
+  function ensureCampfireLit(free = false) {
+    if (fire) return true;
+    if (!free && gameState.wood < 3) {
+      showMsg('还差 ' + (3 - gameState.wood) + ' 根木柴，点小树砍一点就够啦 🪵');
+      sayBubble(pet, '再砍一点木柴就能生火啦！', 2.8);
+      return false;
+    }
+    if (!free) gameState.wood -= 3;
+    fire = buildCampfire();
+    fire.grp.position.set(-0.75, GRASS_Y, 0.95);
+    island.add(fire.grp);
+    AudioKit.chime();
+    updateUI();
+    return true;
+  }
+
+  function spawnSmoke() {
+    let s = smokePool.pop();
+    if (!s) s = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6),
+      new THREE.MeshBasicMaterial({ color: 0xd8dfe8, transparent: true, depthWrite: false }));
+    s.position.set(fire.grp.position.x + (Math.random() - 0.5) * 0.1, GRASS_Y + 0.62, fire.grp.position.z + (Math.random() - 0.5) * 0.1);
+    s.scale.setScalar(0.8 + Math.random() * 0.4);
+    s.material.opacity = 0.42;
+    island.add(s);
+    smokes.push({ s, life: 0, maxLife: 1.8 });
+  }
+  function updateSmoke(dt) {
+    for (let i = smokes.length - 1; i >= 0; i--) {
+      const S = smokes[i];
+      S.life += dt;
+      const k = S.life / S.maxLife;
+      if (k >= 1) { island.remove(S.s); smokePool.push(S.s); smokes.splice(i, 1); continue; }
+      S.s.position.y += dt * 0.55;
+      S.s.scale.setScalar(S.s.scale.x + dt * 0.35);
+      S.s.material.opacity = 0.42 * (1 - k);
+    }
+  }
+
+  // ---- Emoji emotes ----
+  const emojiTexCache = new Map();
+  function emojiTexture(char) {
+    if (emojiTexCache.has(char)) return emojiTexCache.get(char);
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const x = c.getContext('2d');
+    x.font = '92px serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(char, 64, 70);
+    const tex = new THREE.CanvasTexture(c);
+    emojiTexCache.set(char, tex);
+    return tex;
+  }
+  function makeEmojiSprite(char) {
+    return new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture(char), transparent: true, depthWrite: false, opacity: 1 }));
+  }
+  let emoteT = 0;
+  const emoteSprite = makeEmojiSprite('😊');
+  emoteSprite.scale.setScalar(0.45);
+  emoteSprite.visible = false;
+  island.add(emoteSprite);
+  function showEmoji(char, dur = 1.8) {
+    emoteSprite.position.set(pet.mesh.position.x, pet.mesh.position.y + 0.62, pet.mesh.position.z);
+    emoteSprite.material.map = emojiTexture(char);
+    emoteSprite.visible = true;
+    emoteT = dur;
+  }
+
+  // ================================================================
+  //  PET & BUDDIES
+  // ================================================================
+  pet = createActor('main');
+  pet.name = '小女仆';
+  pet.mesh.position.set(0.75, GRASS_Y + 0.33, 0.75);
+  island.add(pet.mesh);
+
+  const BUDDY_DEFS = [
+    {
+      id: 'gpt', name: 'GPT娘', kind: 'sheet',
+      sheet: 'community/gpt-niang-sheet.webp', cw: 192, ch: 208,
+      anims: { idle: [0, 6], run: [1, 8], runL: [2, 8], click: [3, 4], jump: [4, 5], work: [7, 6], review: [8, 6] },
+      favor: 'chop',
+      quip: '来帮忙砍木柴啦！',
+      bdayLine: '梁跃越同学，工作顺顺利利呀 ✨',
+      chatLines: ['今天也要好好开心呀 ✨', '海面上有个发光的小瓶子在漂耶 🍾', '海风吹着好舒服～', '偷偷藏了一箱烟花在树后 🎆'],
+    },
+    {
+      id: 'claude', name: 'Claude娘', kind: 'sheet',
+      sheet: 'community/claude-niang-sheet.webp', cw: 192, ch: 208,
+      anims: { idle: [0, 6], run: [1, 8], runL: [2, 8], click: [3, 4], jump: [4, 5], work: [7, 6], review: [8, 6] },
+      favor: 'berry',
+      quip: '我去采点甜浆果装饰蛋糕～',
+      bdayLine: '愿你永远保持好奇与好心情 🎂',
+      chatLines: ['吹吹海风，烦恼都飘走啦 🌊', '今天是特别的日子呢 ✨', '累了就看看星空歇一会儿吧', '这边的浆果好甜呀 🫐'],
+    },
+    {
+      id: 'gemini', name: 'Gemini娘', kind: 'webm',
+      tint: 0x8cc2ff, favor: 'mine',
+      quip: '围篝火的石头包在我身上！',
+      bdayLine: '不管去哪都能稳稳接住、自在发光 🌟',
+      chatLines: ['你一直都很棒，今天只管开心就好 🌟', '今晚的星星肯定很亮 🌌', '小船绕着岛转圈圈真治愈～', '抬头看看夜空，说不定有惊喜哦 ✨'],
+    },
+  ];
+  const UNLOCK_CLICKS = 2; // 2 taps per buddy = 6 gentle taps total!
+  let treeKnockCount = 0;
+
+  function makeSheetActor(def) {
+    const tex = new THREE.TextureLoader().load(def.sheet);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.magFilter = THREE.NearestFilter;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(def.cw / 1536, def.ch / 2288);
+    const aspect = def.cw / def.ch;
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.76, 0.76 / aspect),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, alphaTest: 0.05 })
+    );
+    return { mesh, tex, def, frame: 0, frameT: 0, current: 'idle', fps: 8, row: 0, count: 6, facing: 1 };
+  }
+
+  function sheetPlay(sa, animName) {
+    const [row, count] = sa.def.anims[animName] || sa.def.anims.idle;
+    sa.row = row; sa.count = count; sa.frame = 0; sa.frameT = 0;
+    sa.current = animName;
+    sa.tex.offset.set(0, 1 - (row + 1) * (sa.def.ch / 2288));
+  }
+
+  function sheetUpdate(sa, dt, facing) {
+    sa.frameT += dt;
+    const frameDur = 1 / sa.fps;
+    while (sa.frameT >= frameDur) {
+      sa.frameT -= frameDur;
+      sa.frame = (sa.frame + 1) % sa.count;
+    }
+    sa.tex.offset.set(sa.frame * (sa.def.cw / 1536), 1 - (sa.row + 1) * (sa.def.ch / 2288));
+    sa.mesh.quaternion.copy(camera.quaternion);
+    const sx = Math.abs(sa.mesh.scale.x);
+    sa.mesh.scale.x = sx * (facing >= 0 ? 1 : -1);
+  }
+
+  function spawnBuddy(def, silent = false) {
+    if (buddies.some(b => b.id === def.id)) return;
+    let b;
+    if (def.kind === 'sheet') {
+      const sa = makeSheetActor(def);
+      b = {
+        id: def.id, name: def.name, def,
+        mesh: sa.mesh, kind: 'sheet', sa,
+        facing: 1,
+        ai: { state: 'idle', timer: 1.5 + Math.random() * 2, target: null, restUntil: 0, workCount: 0 },
+        favor: def.favor,
+        hits: [], hitsTimer: 0, hitsDuration: 0, onHitsEnd: null,
+      };
+      sheetPlay(sa, 'idle');
+    } else {
+      b = createActor(def.id);
+      b.name = def.name;
+      b.def = def;
+      b.favor = def.favor;
+      b.mesh.material.color = new THREE.Color(def.tint);
+      b.hitsTimer = 0; b.hitsDuration = 0; b.onHitsEnd = null;
+    }
+    const spots = [...treeGroups.entries()].filter(([, g]) => g.alive);
+    const chosen = spots.length ? spots[Math.floor(Math.random() * spots.length)][1] : { x: (Math.random() - 0.5) * 2.2, z: (Math.random() - 0.5) * 2.2 };
+    b.mesh.position.set(chosen.x * 0.85, GRASS_Y + (def.kind === 'sheet' ? 0.28 : 0.33), chosen.z * 0.85);
+    b.mesh.scale.set(0.01, 0.01, 0.01);
+    b.popT = 0;
+    island.add(b.mesh);
+    buddies.push(b);
+    pickables.push(b.mesh);
+    if (!silent) {
+      showMsg(def.name + ' 钻出来啦！「' + def.quip + '」');
+      sayBubble(b, def.quip, 3.6);
+      AudioKit.chime();
+    }
+    updateUI();
+  }
+
+  function pickClick() { return ANIM.clicks[Math.floor(Math.random() * ANIM.clicks.length)]; }
+  function pickDance() { return ANIM.dancePool[Math.floor(Math.random() * ANIM.dancePool.length)]; }
+  function pickLively() { return ANIM.livelyPool[Math.floor(Math.random() * ANIM.livelyPool.length)]; }
+
+  // ---- Floating musical notes during cake dance party ----
+  const musicNotes = [];
+  const noteChars = ['🎵', '🎶', '✨', '🎂'];
+  function spawnMusicNote(x, y, z) {
+    const ch = noteChars[Math.floor(Math.random() * noteChars.length)];
+    const s = makeEmojiSprite(ch);
+    s.scale.setScalar(0.34);
+    s.position.set(x + (Math.random() - 0.5) * 0.4, y + 0.55, z + (Math.random() - 0.5) * 0.4);
+    island.add(s);
+    musicNotes.push({ s, life: 0, maxLife: 1.6, driftX: (Math.random() - 0.5) * 0.35 });
+  }
+  function updateMusicNotes(dt) {
+    for (let i = musicNotes.length - 1; i >= 0; i--) {
+      const N = musicNotes[i];
+      N.life += dt;
+      const k = N.life / N.maxLife;
+      if (k >= 1) { island.remove(N.s); musicNotes.splice(i, 1); continue; }
+      N.s.position.y += dt * 0.55;
+      N.s.position.x += N.driftX * dt;
+      N.s.material.opacity = 1 - k * k;
+    }
+  }
+
+  // ---- Floating 3D Wish Lanterns (Sky Lanterns) ----
+  const wishLanterns = [];
+  const lanternBodyGeo = new THREE.CylinderGeometry(0.16, 0.11, 0.28, 12, 1, true);
+  const lanternTopGeo = new THREE.CircleGeometry(0.16, 12);
+  const lanternRimGeo = new THREE.TorusGeometry(0.105, 0.009, 6, 14);
+  const lanternCoreGeo = new THREE.SphereGeometry(0.038, 8, 8);
+  const WISH_QUOTES = [
+    '🏮 许愿天灯升空啦：愿你工作顺心，所行皆坦途 ✨',
+    '🏮 天灯载着心愿飞向星空：愿你岁岁常欢愉 🎂',
+    '🏮 放飞一盏暖光天灯：愿你学习精进，自在发光 🌟',
+    '🏮 许愿成功：愿你三餐温暖，常遇好风景 ✨',
+  ];
+  let wishQuoteIdx = 0;
+
+  function makeLanternGlowTex() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+    grad.addColorStop(0, 'rgba(255, 240, 190, 0.95)');
+    grad.addColorStop(0.35, 'rgba(255, 178, 82, 0.55)');
+    grad.addColorStop(0.75, 'rgba(255, 130, 48, 0.14)');
+    grad.addColorStop(1, 'rgba(255, 120, 40, 0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  const lanternGlowTex = makeLanternGlowTex();
+
+  function launchWishLantern(x = 0, z = 0.85, showToast = true) {
+    // Cap active lanterns for smooth mobile FPS
+    if (wishLanterns.length >= 16) {
+      const oldest = wishLanterns.shift();
+      scene.remove(oldest.grp);
+    }
+    const grp = new THREE.Group();
+    const hueShift = (Math.random() - 0.5) * 0.05;
+    const bodyCol = new THREE.Color().setHSL(0.08 + hueShift, 0.95, 0.62);
+    const bodyMat = new THREE.MeshBasicMaterial({
+      color: bodyCol, transparent: true, opacity: 0.88, side: THREE.DoubleSide, depthWrite: false
+    });
+    const body = new THREE.Mesh(lanternBodyGeo, bodyMat);
+    grp.add(body);
+
+    const topMat = new THREE.MeshBasicMaterial({
+      color: 0xffc875, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false
+    });
+    const topCap = new THREE.Mesh(lanternTopGeo, topMat);
+    topCap.rotation.x = -Math.PI / 2;
+    topCap.position.y = 0.14;
+    grp.add(topCap);
+
+    const rimMat = new THREE.MeshBasicMaterial({ color: 0x6b3a19, transparent: true, opacity: 0.9 });
+    const rim = new THREE.Mesh(lanternRimGeo, rimMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = -0.14;
+    grp.add(rim);
+
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0xfff6d1, transparent: true, opacity: 0.98 });
+    const core = new THREE.Mesh(lanternCoreGeo, coreMat);
+    core.position.y = -0.09;
+    grp.add(core);
+
+    const glowMat = new THREE.SpriteMaterial({
+      map: lanternGlowTex, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const glow = new THREE.Sprite(glowMat);
+    glow.scale.set(0.95, 0.95, 1);
+    glow.position.y = -0.02;
+    grp.add(glow);
+
+    grp.position.set(x, island.position.y + GRASS_Y + 0.55, z);
+    grp.scale.setScalar(0.25);
+    scene.add(grp);
+
+    wishLanterns.push({
+      grp, bodyMat, topMat, rimMat, coreMat, glowMat,
+      life: 0,
+      maxLife: 13 + Math.random() * 5,
+      riseSpeed: 0.58 + Math.random() * 0.25,
+      swayAmp: 0.28 + Math.random() * 0.25,
+      swayFreq: 0.8 + Math.random() * 0.6,
+      phase: Math.random() * Math.PI * 2,
+      driftX: (Math.random() - 0.5) * 0.22,
+      driftZ: (Math.random() - 0.5) * 0.22,
+      baseX: x,
+      baseZ: z,
+    });
+
+    if (showToast) {
+      AudioKit.chime();
+      showMsg(WISH_QUOTES[wishQuoteIdx % WISH_QUOTES.length], 2800);
+      wishQuoteIdx++;
+    }
+  }
+
+  function updateWishLanterns(dt) {
+    for (let i = wishLanterns.length - 1; i >= 0; i--) {
+      const L = wishLanterns[i];
+      L.life += dt;
+      const k = L.life / L.maxLife;
+      if (k >= 1) {
+        scene.remove(L.grp);
+        L.bodyMat.dispose(); L.topMat.dispose(); L.rimMat.dispose(); L.coreMat.dispose(); L.glowMat.dispose();
+        wishLanterns.splice(i, 1);
+        continue;
+      }
+      // Smooth scale-in during first 0.8s
+      const sc = L.life < 0.8 ? (0.25 + 0.75 * (L.life / 0.8)) : 1.0;
+      L.grp.scale.setScalar(sc);
+      L.grp.position.y += L.riseSpeed * dt;
+      L.baseX += L.driftX * dt;
+      L.baseZ += L.driftZ * dt;
+      L.grp.position.x = L.baseX + Math.sin(L.life * L.swayFreq + L.phase) * L.swayAmp;
+      L.grp.position.z = L.baseZ + Math.cos(L.life * L.swayFreq * 0.85 + L.phase) * L.swayAmp * 0.7;
+      L.grp.rotation.y += dt * 0.35;
+      L.grp.rotation.z = Math.sin(L.life * 1.4 + L.phase) * 0.08;
+
+      // Gentle candle flicker & fade out in last 25%
+      const fade = k > 0.75 ? Math.max(0, 1 - (k - 0.75) / 0.25) : 1;
+      const flicker = 0.85 + Math.sin(L.life * 11 + L.phase) * 0.15;
+      L.bodyMat.opacity = 0.88 * fade;
+      L.topMat.opacity = 0.85 * fade;
+      L.rimMat.opacity = 0.9 * fade;
+      L.coreMat.opacity = 0.98 * fade;
+      L.glowMat.opacity = 0.82 * flicker * fade;
+    }
+  }
+
+  const lanternBtnEl = document.getElementById('lanternBtn');
+  if (lanternBtnEl) {
+    lanternBtnEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      AudioKit.unlock();
+      const px = pet ? pet.mesh.position.x : 0;
+      const pz = pet ? pet.mesh.position.z : 0.85;
+      launchWishLantern(px + (Math.random() - 0.5) * 0.8, pz + (Math.random() - 0.5) * 0.8, true);
+    });
+  }
+
+  // ---- Glowing Memory Bottle on the Sea ----
+  const MEMORY_NOTES = [
+    {
+      title: '🐒 齐天大圣的礼物',
+      text: '还记得之前你送我的《黑神话：悟空》吗？收到那一刻真的超级开心，那种被惦记着的感觉，一直记到现在。谢谢你给过我这么棒的快乐。',
+    },
+    {
+      title: '🐉 “兄弟你好香”',
+      text: '偷偷查了一下，你之前超喜欢的《幻兽帕鲁》“兄弟你好香”表情包，主角叫「疾旋鼬」对吧？每次想起那只圆滚滚的冰系小龙，还是会忍不住笑出来——祝你新的一岁也像它一样，软软糯糯又自带好运！',
+    },
+    {
+      title: '🎮 一起闯关的时光',
+      text: '一起玩《双人成行》的那段时间真的很开心，不管是配合过关还是互相坑着笑成一团，都是很珍贵的回忆。往后的日子里，也祝你在人生的新关卡里一路通关、玩得尽兴！',
+    },
+  ];
+  let currentBottleIdx = 0;
+  const bottleModalEl = document.getElementById('bottleModal');
+  const bottleTagEl = document.getElementById('bottleTag');
+  const bottleTitleEl = document.getElementById('bottleTitle');
+  const bottleTextEl = document.getElementById('bottleText');
+  const bottleDotEls = Array.from(document.querySelectorAll('#bottleDots .bottle-dot'));
+
+  function renderBottleNote(idx) {
+    currentBottleIdx = ((idx % MEMORY_NOTES.length) + MEMORY_NOTES.length) % MEMORY_NOTES.length;
+    const item = MEMORY_NOTES[currentBottleIdx];
+    bottleTagEl.textContent = `🍾 海面漂流瓶 · ${currentBottleIdx + 1} / ${MEMORY_NOTES.length}`;
+    bottleTitleEl.textContent = item.title;
+    bottleTextEl.textContent = item.text;
+    bottleDotEls.forEach((d, i) => d.classList.toggle('active', i === currentBottleIdx));
+  }
+  let bottleOpenedOnce = false;
+  function openBottleModal() {
+    bottleOpenedOnce = true;
+    renderBottleNote(currentBottleIdx);
+    bottleModalEl.classList.add('open');
+  }
+  function closeBottleModal() {
+    bottleModalEl.classList.remove('open');
+  }
+  document.getElementById('closeBottleBtn').addEventListener('click', closeBottleModal);
+  bottleModalEl.addEventListener('click', (e) => { if (e.target === bottleModalEl) closeBottleModal(); });
+  document.getElementById('nextBottleBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    AudioKit.chime();
+    renderBottleNote(currentBottleIdx + 1);
+  });
+
+  function buildMemoryBottle() {
+    const grp = new THREE.Group();
+    grp.name = 'memory_bottle';
+    // Translucent sea-glass bottle body
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: 0xaef2e8, roughness: 0.18, metalness: 0.05,
+      transparent: true, opacity: 0.72, emissive: 0x3b8c7e, emissiveIntensity: 0.35
+    });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.32, 12), glassMat);
+    body.name = 'memory_bottle';
+    grp.add(body);
+    const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.11, 0.09, 12), glassMat);
+    shoulder.position.y = 0.20; shoulder.name = 'memory_bottle';
+    grp.add(shoulder);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.08, 12), glassMat);
+    neck.position.y = 0.28; neck.name = 'memory_bottle';
+    grp.add(neck);
+    // Cork stopper
+    const cork = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.044, 0.04, 0.07, 10),
+      new THREE.MeshStandardMaterial({ color: 0xc28a52, roughness: 0.85 })
+    );
+    cork.position.y = 0.34; cork.name = 'memory_bottle';
+    grp.add(cork);
+    // Rolled parchment scroll inside
+    const scroll = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.052, 0.052, 0.22, 10),
+      new THREE.MeshBasicMaterial({ color: 0xfff3d4 })
+    );
+    scroll.position.y = -0.01; scroll.rotation.z = 0.18; scroll.name = 'memory_bottle';
+    grp.add(scroll);
+    // Warm glow halo so it is easy to spot on water
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: lanternGlowTex, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    halo.scale.set(1.15, 1.15, 1);
+    halo.name = 'memory_bottle';
+    grp.add(halo);
+    // Invisible touch hitbox for easy mobile tapping
+    const hitSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(0.48, 8, 8),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    );
+    hitSphere.name = 'memory_bottle';
+    grp.add(hitSphere);
+    grp.rotation.z = 0.42;
+    return { grp, halo };
+  }
+  const memBottle = buildMemoryBottle();
+  scene.add(memBottle.grp);
+  let bottleAngle = Math.PI * 0.72;
+
+  // ---- Slow Shooting Star in Starry Night (Tappable to make a wish!) ----
+  const shootingStarGrp = new THREE.Group();
+  shootingStarGrp.name = 'shooting_star';
+  shootingStarGrp.visible = false;
+  const sStarHead = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: lanternGlowTex, color: 0xfff5d6, transparent: true, opacity: 0.95,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  sStarHead.scale.set(1.3, 1.3, 1);
+  sStarHead.name = 'shooting_star';
+  shootingStarGrp.add(sStarHead);
+
+  const sStarTailGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(-3.6, 0.85, 0),
+  ]);
+  const sStarTailMat = new THREE.LineBasicMaterial({
+    color: 0xffe8b0, transparent: true, opacity: 0.78,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const sStarTail = new THREE.Line(sStarTailGeo, sStarTailMat);
+  sStarTail.name = 'shooting_star';
+  shootingStarGrp.add(sStarTail);
+
+  const sStarHit = new THREE.Mesh(
+    new THREE.SphereGeometry(2.0, 8, 8),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  );
+  sStarHit.name = 'shooting_star';
+  shootingStarGrp.add(sStarHit);
+  scene.add(shootingStarGrp);
+
+  const sStarState = { active: false, life: 0, maxLife: 4.5, timer: 6.0, start: new THREE.Vector3(), vel: new THREE.Vector3() };
+
+  function spawnShootingStar() {
+    sStarState.active = true;
+    sStarState.life = 0;
+    sStarState.maxLife = 4.6 + Math.random() * 1.4;
+    const fromLeft = Math.random() > 0.35;
+    const sx = fromLeft ? -16 : 16;
+    const sy = 11.5 + Math.random() * 4.5;
+    const sz = -14 - Math.random() * 8;
+    sStarState.start.set(sx, sy, sz);
+    sStarState.vel.set(fromLeft ? 6.4 : -6.4, -1.55, 0.6);
+    shootingStarGrp.position.copy(sStarState.start);
+    shootingStarGrp.scale.x = fromLeft ? 1 : -1;
+    shootingStarGrp.visible = true;
+  }
+
+  function updateShootingStar(dt, isStarry) {
+    if (!isStarry) {
+      if (sStarState.active) { sStarState.active = false; shootingStarGrp.visible = false; }
+      return;
+    }
+    if (!sStarState.active) {
+      sStarState.timer -= dt;
+      if (sStarState.timer <= 0) {
+        spawnShootingStar();
+        sStarState.timer = 9 + Math.random() * 6;
+      }
+      return;
+    }
+    sStarState.life += dt;
+    const k = sStarState.life / sStarState.maxLife;
+    if (k >= 1) {
+      sStarState.active = false;
+      shootingStarGrp.visible = false;
+      return;
+    }
+    shootingStarGrp.position.addScaledVector(sStarState.vel, dt);
+    const alpha = Math.sin(k * Math.PI);
+    sStarHead.material.opacity = 0.95 * alpha;
+    sStarTailMat.opacity = 0.78 * alpha;
+  }
+
+  let partyDanceT = 0;
+  let partyNoteT = 0;
+  let petIdleActionT = 4.0;
+  function startCakeDanceParty() {
+    partyDanceT = 8.0;
+    partyNoteT = 0;
+    busy = false;
+    sleeping = false;
+    auto = null;
+    AudioKit.playBirthdayMusicBox();
+
+    // Arrange dance spots in a cozy ring around the birthday cake
+    const cx = cake ? cake.grp.position.x : 0;
+    const cz = cake ? cake.grp.position.z : 0.85;
+    const actors = [pet, ...buddies];
+    const danceLines = [
+      '一起跳生日舞吧 💃✨',
+      '梁跃越同学，愿望成真！🎂',
+      '耶！吹蜡烛成功啦 🎶',
+      '新的一岁也要开心起飞 🌟',
+    ];
+    actors.forEach((a, idx) => {
+      const angle = (idx / Math.max(1, actors.length)) * Math.PI * 2 + 0.35;
+      a.danceSpot = {
+        x: Math.max(-2.4, Math.min(2.4, cx + Math.cos(angle) * 1.15)),
+        z: Math.max(-2.4, Math.min(2.4, cz + Math.sin(angle) * 1.15)),
+      };
+      a.danceStepT = 0.2 + idx * 0.35;
+      if (a === pet) {
+        petPlay(pickDance(), { once: true, limit: 2.6 });
+      } else {
+        a.ai.state = 'dance';
+        a.ai.target = null;
+        a.hits = []; a.hitsDuration = 0;
+        if (a.kind === 'sheet') sheetPlay(a.sa, idx % 2 === 0 ? 'jump' : 'click');
+        else actorPlay(a, pickDance(), { once: true, limit: 2.6 });
+      }
+      setTimeout(() => sayBubble(a, danceLines[idx % danceLines.length], 3.8), idx * 550);
+    });
+  }
+
+  // ================================================================
+  //  GAME STATE & QUEST PROGRESS
+  // ================================================================
+  const gameState = {
+    wood: 0, stone: 0, berry: 1, energy: 100,
+    treesChopped: 0,
+    celebrated: false,
+  };
+
+  function updateUI() {
+    woodEl.textContent = gameState.wood;
+    stoneEl.textContent = gameState.stone;
+    berryEl.textContent = gameState.berry;
+    energyLabelEl.textContent = Math.round(gameState.energy) + '%';
+    efillEl.style.width = Math.max(0, gameState.energy) + '%';
+    efillEl.style.background = gameState.energy > 35
+      ? 'linear-gradient(90deg, #7be682, #3ec466)'
+      : 'linear-gradient(90deg, #ffb347, #ff6b6b)';
+
+    if (!fire) {
+      fireLabel.textContent = '生火 ' + Math.min(gameState.wood, 3) + '/3';
+      fireBtn.classList.toggle('glow', gameState.wood >= 3);
+    } else {
+      fireLabel.textContent = '篝火已亮';
+      fireBtn.classList.remove('glow');
+    }
+
+    if (gameState.celebrated) {
+      questText.textContent = '🎂 梁跃越同学，生日快乐 · 点蛋糕许愿 ✨';
+      questPill.classList.add('ready');
+      celebrateBtn.classList.add('glow');
+    } else if (buddies.length < BUDDY_DEFS.length) {
+      questText.textContent = `🌱 轻点小树叫醒小伙伴 (${buddies.length}/${BUDDY_DEFS.length})`;
+      questPill.classList.remove('ready');
+    } else if (!fire && gameState.wood < 3) {
+      questText.textContent = `🪵 点小树收集木柴点亮篝火 (${gameState.wood}/3)`;
+      questPill.classList.remove('ready');
+    } else if (!fire) {
+      questText.textContent = '🔥 木柴够啦！点下方「生火」开启惊喜';
+      questPill.classList.add('ready');
+    } else {
+      questText.textContent = '🎆 点下方「烟花」开启星夜生日庆典';
+      questPill.classList.add('ready');
+    }
+  }
+
+  // ================================================================
+  //  FIREWORKS & BIRTHDAY CELEBRATION
+  // ================================================================
+  const fireworks = [];
+  const fireworkBaseMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false });
+  const sparkBaseMat = new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffffff, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const sparkGeometry = new THREE.PlaneGeometry(0.14, 0.14);
+
+  function launchFirework(x, z, hue) {
+    const rocket = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), fireworkBaseMat.clone());
+    rocket.material.color.setHSL(hue, 1, 0.72);
+    rocket.position.set(x, WATER_Y + 0.4, z);
+    scene.add(rocket);
+    AudioKit.fireworkLaunch();
+    fireworks.push({ rocket, vy: 5.8 + Math.random() * 1.6, targetY: 4.5 + Math.random() * 2.2, hue, trailT: 0 });
+  }
+
+  function explodeFirework(x, y, z, hue) {
+    const count = 44;
+    const sparks = [];
+    for (let i = 0; i < count; i++) {
+      const phi = Math.random() * Math.PI * 2;
+      const cost = Math.random() * 2 - 1;
+      const sinT = Math.sqrt(1 - cost * cost);
+      const speed = 2.0 + Math.random() * 1.3;
+      const mesh = new THREE.Mesh(sparkGeometry, sparkBaseMat.clone());
+      mesh.material.color.setHSL((hue + (Math.random() - 0.5) * 0.1 + 1) % 1, 0.95, 0.68);
+      mesh.position.set(x, y, z);
+      mesh.quaternion.copy(camera.quaternion);
+      scene.add(mesh);
+      sparks.push({
+        mesh,
+        vel: new THREE.Vector3(sinT * Math.cos(phi) * speed, cost * speed, sinT * Math.sin(phi) * speed),
+        life: 0, maxLife: 1.35 + Math.random() * 0.45,
+      });
+    }
+    fireworks.push({ sparks });
+    AudioKit.fireworkPop();
+  }
+
+  function updateFireworks(dt) {
+    for (let i = fireworks.length - 1; i >= 0; i--) {
+      const F = fireworks[i];
+      if (F.rocket) {
+        F.rocket.position.y += F.vy * dt;
+        F.trailT += dt;
+        if (F.trailT > 0.045) {
+          F.trailT = 0;
+          const puff = new THREE.Mesh(sparkGeometry, sparkBaseMat.clone());
+          puff.material.color.copy(F.rocket.material.color);
+          puff.material.opacity = 0.65;
+          puff.scale.setScalar(0.6);
+          puff.position.copy(F.rocket.position);
+          puff.quaternion.copy(camera.quaternion);
+          scene.add(puff);
+          fireworks.push({ puff, life: 0, maxLife: 0.35 });
+        }
+        if (F.rocket.position.y >= F.targetY) {
+          explodeFirework(F.rocket.position.x, F.rocket.position.y, F.rocket.position.z, F.hue);
+          scene.remove(F.rocket);
+          fireworks.splice(i, 1);
+        }
+        continue;
+      }
+      if (F.puff) {
+        F.life += dt;
+        F.puff.material.opacity = 0.65 * (1 - F.life / F.maxLife);
+        F.puff.quaternion.copy(camera.quaternion);
+        if (F.life >= F.maxLife) { scene.remove(F.puff); fireworks.splice(i, 1); }
+        continue;
+      }
+      if (F.sparks) {
+        let alive = false;
+        for (const s of F.sparks) {
+          s.life += dt;
+          if (s.life >= s.maxLife) continue;
+          alive = true;
+          s.vel.y -= dt * 1.9;
+          s.vel.multiplyScalar(0.985);
+          s.mesh.position.addScaledVector(s.vel, dt);
+          s.mesh.quaternion.copy(camera.quaternion);
+          const k = s.life / s.maxLife;
+          s.mesh.material.opacity = 1 - k * k;
+          s.mesh.scale.setScalar(1.1 - k * 0.35);
+        }
+        if (!alive) {
+          for (const s of F.sparks) scene.remove(s.mesh);
+          fireworks.splice(i, 1);
+        }
+      }
+    }
+  }
+
+  let bannerTimer = null;
+  function launchBirthdayCelebration(showCardAfter = true) {
+    AudioKit.unlock();
+    const firstTime = !gameState.celebrated;
+    gameState.celebrated = true;
+
+    // summon any remaining buddies so everyone celebrates together!
+    for (const def of BUDDY_DEFS) spawnBuddy(def, true);
+    ensureCampfireLit(true);
+    ensureCakeSpawned();
+    setSkyMode('night');
+    updateUI();
+
+    // Music box Happy Birthday!
+    AudioKit.playBirthdayMusicBox();
+
+    // Staggered gorgeous fireworks wave
+    const hues = [0.11, 0.92, 0.56, 0.08, 0.78, 0.14, 0.95];
+    hues.forEach((h, idx) => {
+      setTimeout(() => {
+        const angle = (idx / hues.length) * Math.PI * 2 + Math.random() * 0.4;
+        const dist = 4.5 + Math.random() * 3.5;
+        launchFirework(Math.cos(angle) * dist, Math.sin(angle) * dist, h);
+      }, idx * 480);
+    });
+
+    // Main pet firework animation + speech bubble
+    sleeping = false;
+    petPlay(ANIM.firework, { once: true, limit: 4.5 });
+    sayBubble(pet, '梁跃越同学，生日快乐呀！🎂', 4.8);
+
+    // Buddies cheer & show tailored wishes
+    buddies.forEach((b, idx) => {
+      if (b.kind === 'sheet') sheetPlay(b.sa, 'jump');
+      else actorPlay(b, ANIM.happy, { once: true, limit: 4 });
+      setTimeout(() => {
+        sayBubble(b, b.def.bdayLine, 4.4);
+      }, 650 + idx * 900);
+    });
+
+    // Center golden banner
+    bannerEl.classList.add('show');
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => {
+      bannerEl.classList.remove('show');
+      if (showCardAfter && firstTime) openCard();
+    }, 5200);
+  }
+
+  // ---- Dock & Modal button wiring ----
+  fireBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    AudioKit.unlock();
+    if (fire) {
+      showMsg('篝火正暖暖地烧着呢 🔥');
+      return;
+    }
+    if (ensureCampfireLit(false)) {
+      showMsg('篝火点亮啦！星夜生日庆典开始 ✨');
+      setTimeout(() => launchBirthdayCelebration(true), 550);
+    }
+  });
+
+  celebrateBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    launchBirthdayCelebration(!gameState.celebrated);
+  });
+
+  document.getElementById('replayFireworkBtn').addEventListener('click', () => {
+    closeCard();
+    launchBirthdayCelebration(false);
+  });
+
+  document.getElementById('bagBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    bagEl.style.display = bagEl.style.display === 'block' ? 'none' : 'block';
+  });
+
+  document.getElementById('eatBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    AudioKit.unlock();
+    if (gameState.berry > 0) {
+      gameState.berry--;
+      gameState.energy = Math.min(100, gameState.energy + 15);
+      showMsg('吃了一颗甜浆果，精力 +15 😋');
+      AudioKit.plop();
+      showEmoji('😋', 1.2);
+      updateUI();
+    } else {
+      showMsg('浆果吃完啦，Claude娘很快会再采回来 🫐');
+    }
+  });
+
+  // ================================================================
+  //  HARVESTING & MOVEMENT
+  // ================================================================
+  const keys = new Set();
+  let sleeping = false;
+  let busy = false;
+  let auto = null; // { kind:'tree', idx } | { kind:'rock', obj } | { kind:'point', x, z }
+  const TREE_REACH = 1.5;
+  const ROCK_REACH = 1.3;
+
+  function onTreeFelled(treeIdx, g, byName = null) {
+    for (const part of g.parts) {
+      if (part.name.endsWith('_trunk')) part.scale.set(1, 0.28, 1);
+      else part.visible = false;
+    }
+    g.alive = false;
+    g.regrowT = 20;
+    spawnLeaves(g, 12);
+    const dropCount = 2 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < dropCount; i++) spawnDrop('wood', g.x, GRASS_Y + 0.5, g.z);
+    if (Math.random() < 0.6) spawnDrop('berry', g.x, GRASS_Y + 0.6, g.z);
+    showMsg(byName ? `${byName} 砍倒了一棵树！木柴飞过来啦 🪵` : '树倒下啦！收集到木柴 🪵');
+
+    gameState.treesChopped++;
+    if (gameState.treesChopped === 5 && !gameState.celebrated) {
+      setTimeout(() => launchBirthdayCelebration(true), 600);
+    }
+  }
+
+  function applyChopHit(treeIdx) {
+    const g = treeGroups.get(treeIdx);
+    if (!g || !g.alive) return;
+    g.hits++;
+    AudioKit.thock();
+    wobbleTrees.set(treeIdx, { t: 0, g, dirX: g.x - pet.mesh.position.x, dirZ: g.z - pet.mesh.position.z });
+    spawnChips(g.x, GRASS_Y + 0.45, g.z);
+    if (g.hits >= 3) onTreeFelled(treeIdx, g, null);
+  }
+
+  function startChop(treeIdx) {
+    const g = treeGroups.get(treeIdx);
+    if (!g || !g.alive) return;
+    busy = true;
+    updateUI();
+    petPlay(ANIM.chop, {
+      once: true, limit: 3.1,
+      hitTimes: [0.75, 1.55, 2.35].map(at => ({ at, fn: () => applyChopHit(treeIdx) })),
+      onEnd: () => {
+        busy = false;
+        const g2 = treeGroups.get(treeIdx);
+        if (g2 && g2.alive) startChop(treeIdx);
+      },
+    });
+  }
+
+  function startMine(rock) {
+    if (rock.userData.stones <= 0) return;
+    busy = true;
+    petPlay(ANIM.chop, {
+      once: true, limit: 1.6,
+      hitTimes: [{
+        at: 0.8,
+        fn: () => {
+          rock.userData.stones--;
+          AudioKit.thock();
+          rock.scale.set(1.22, 1.22, 1.22);
+          setTimeout(() => rock && rock.scale.set(1, 0.8, 0.6), 150);
+          spawnDrop('stone', rock.position.x, GRASS_Y + 0.4, rock.position.z);
+        }
+      }],
+      onEnd: () => {
+        busy = false;
+        if (rock.userData.stones > 0) startMine(rock);
+        else showMsg('石头采满啦 🪨');
+      },
+    });
+  }
+
+  // Keyboard shortcuts for desktop users
+  addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+    keys.add(e.code);
+    if (e.repeat) return;
+    if (e.code === 'KeyB') bagEl.style.display = bagEl.style.display === 'block' ? 'none' : 'block';
+    if (e.code === 'KeyF' && !sleeping && !busy) fireBtn.click();
+    if (e.code === 'KeyQ') document.getElementById('eatBtn').click();
+    if (e.code === 'KeyZ' && !busy) {
+      sleeping = !sleeping;
+      if (sleeping) {
+        showMsg('小女仆打个盹… 💤');
+        petPlay(ANIM.sleepStart, { once: true, limit: 2.8, onEnd: () => { if (sleeping) petPlay(ANIM.sleepLoop); } });
+      } else {
+        petPlay(ANIM.sleepWake, { once: true, limit: 2.5, onEnd: () => showEmoji('😀', 1.2) });
+      }
+    }
+  });
+  addEventListener('keyup', (e) => keys.delete(e.code));
+
+  // ================================================================
+  //  SMART TAP / CLICK INTERACTION (Distinguishes orbit drag vs tap!)
+  // ================================================================
+  const pickables = [...trees, ...rocks, pet.mesh, memBottle.grp, shootingStarGrp, walkPlane];
+  let hovered = null;
+
+  function ownerOf(obj) {
+    let o = obj;
+    while (o) {
+      if (o.name === 'shooting_star') return { kind: 'shooting_star' };
+      if (o.name === 'memory_bottle') return { kind: 'bottle' };
+      if (o.name === 'birthday_cake') return { kind: 'cake' };
+      if (o.name === 'walk_ground') return { kind: 'ground' };
+      const m = o.name && o.name.match(/^tree_(\d+)/);
+      if (m) return { kind: 'tree', idx: parseInt(m[1], 10) };
+      if (/^rock_\d+$/.test(o.name || '')) return { kind: 'rock', obj: o };
+      if (o === pet.mesh) return { kind: 'pet' };
+      for (const b of buddies) {
+        if (o === b.mesh) return { kind: 'buddy', buddy: b };
+      }
+      o = o.parent;
+    }
+    return null;
+  }
+
+  let hoverPending = null;
+  renderer.domElement.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') hoverPending = e;
+  });
+  function processHover() {
+    if (!hoverPending) return;
+    const e = hoverPending; hoverPending = null;
+    pointer.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    raycaster.setFromCamera(pointer, camera);
+    const hit = raycaster.intersectObjects(pickables, true)[0];
+    const target = (hit && hit.object !== walkPlane) ? hit.object : null;
+    if (target !== hovered) {
+      if (hovered && hovered.material && hovered.material.emissive) hovered.material.emissive.setHex(0x000000);
+      hovered = target;
+      if (hovered && hovered.material && hovered.material.emissive) hovered.material.emissive.setHex(0x2d2d12);
+      document.body.classList.toggle('clickable', !!hovered);
+    }
+  }
+
+  let downX = 0, downY = 0, downT = 0;
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    downX = e.clientX; downY = e.clientY; downT = performance.now();
+  });
+  renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+    const elapsed = performance.now() - downT;
+    if (dist > 14 || elapsed > 500) return; // was an orbit/zoom drag, not a tap
+
+    AudioKit.unlock();
+    resumeAllVideos();
+    // close bag if tapping world
+    if (bagEl.style.display === 'block') bagEl.style.display = 'none';
+
+    pointer.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(pickables, true);
+    if (!hits.length) return;
+
+    // prioritize non-ground objects over walkPlane
+    const hit = hits.find(h => h.object !== walkPlane) || hits[0];
+    const own = ownerOf(hit.object);
+    if (!own) return;
+
+    if (own.kind === 'shooting_star' && sStarState.active) {
+      sStarState.active = false;
+      shootingStarGrp.visible = false;
+      AudioKit.chime();
+      showMsg('🌠 捕捉到一颗流星，今年的愿望算数 ✨', 3400);
+      launchWishLantern(pet ? pet.mesh.position.x : 0, pet ? pet.mesh.position.z : 0.8, false);
+      return;
+    }
+
+    if (own.kind === 'bottle') {
+      AudioKit.plop();
+      AudioKit.chime();
+      openBottleModal();
+      return;
+    }
+
+    if (own.kind === 'cake') {
+      // Blow out candles, make a wish, and everyone dances together!
+      if (cake) cake.wishT = 1.6;
+      AudioKit.chime();
+      showMsg('🕯️ 蜡烛吹灭啦！小伙伴们一起跳生日舞 💃🎂', 3600);
+      startCakeDanceParty();
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => launchFirework((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10, Math.random()), i * 360);
+      }
+      for (let j = 0; j < 3; j++) {
+        setTimeout(() => {
+          const cx = cake ? cake.grp.position.x : 0;
+          const cz = cake ? cake.grp.position.z : 0.85;
+          launchWishLantern(cx + (j - 1) * 0.65, cz + (Math.random() - 0.5) * 0.5, false);
+        }, 500 + j * 450);
+      }
+      return;
+    }
+
+    if (own.kind === 'tree') {
+      const g = treeGroups.get(own.idx);
+      if (!g) return;
+      if (!g.alive) {
+        showMsg('小树苗正在悄悄长回来 🌱');
+        return;
+      }
+      wobbleTrees.set(own.idx, { t: 0, g });
+      spawnLeaves(g);
+      AudioKit.whoosh();
+
+      // Step 1: unlock all 3 buddies with gentle tree knocks (2 knocks each)
+      if (buddies.length < BUDDY_DEFS.length) {
+        treeKnockCount++;
+        const nextIdx = Math.floor(treeKnockCount / UNLOCK_CLICKS) - 1;
+        if (treeKnockCount % UNLOCK_CLICKS === 0 && nextIdx < BUDDY_DEFS.length) {
+          spawnBuddy(BUDDY_DEFS[nextIdx]);
+        } else {
+          const remain = UNLOCK_CLICKS - (treeKnockCount % UNLOCK_CLICKS);
+          showMsg(`树叶沙沙响…再点 ${remain} 下好像有小伙伴要钻出来 ✨`);
+        }
+      } else {
+        // Once all buddies are awake, tapping a tree sends main pet to chop it!
+        auto = { kind: 'tree', idx: own.idx };
+        sleeping = false;
+        showMsg('小女仆跑去砍树啦 🪓');
+      }
+      return;
+    }
+
+    if (own.kind === 'rock') {
+      const r = own.obj;
+      if (r.userData.stones > 0) {
+        auto = { kind: 'rock', obj: r };
+        sleeping = false;
+        showMsg('去采一点小石头 ⛏️');
+      } else {
+        showMsg('这块石头采完啦 🪨');
+      }
+      return;
+    }
+
+    if (own.kind === 'pet') {
+      if (!sleeping && !busy) {
+        showEmoji('💙', 1.6);
+        petPlay(pickClick(), { once: true, limit: 3.5 });
+        AudioKit.chime();
+        const lines = gameState.celebrated
+          ? ['梁跃越同学，生日快乐呀 🎂', '今晚的星星是不是很温柔 ✨', '点一下蛋糕可以许愿哦！']
+          : ['嘿嘿，摸摸头！', '点点小树会有惊喜哦 🌲', '今天也是元气满满的一天！'];
+        sayBubble(pet, lines[Math.floor(Math.random() * lines.length)], 3.2);
+      }
+      return;
+    }
+
+    if (own.kind === 'buddy') {
+      const b = own.buddy;
+      AudioKit.chime();
+      if (b.kind === 'sheet') sheetPlay(b.sa, 'click');
+      else actorPlay(b, ANIM.happy, { once: true, limit: 3.2 });
+      const pool = gameState.celebrated ? [b.def.bdayLine, ...b.def.chatLines] : b.def.chatLines;
+      sayBubble(b, pool[Math.floor(Math.random() * pool.length)], 3.4);
+      return;
+    }
+
+    if (own.kind === 'ground') {
+      const localPt = island.worldToLocal(hit.point.clone());
+      const r = Math.hypot(localPt.x, localPt.z);
+      if (r <= ISLAND_TOP_R - 0.35) {
+        auto = { kind: 'point', x: localPt.x, z: localPt.z };
+        sleeping = false;
+        showWalkRing(localPt.x, localPt.z);
+      }
+    }
+  });
+
+  // ---- Two-Stage Gentle Welcome & Soft BGM ----
+  const welcomeOverlay = document.getElementById('welcomeOverlay');
+  const stage1El = document.getElementById('welcomeStage1');
+  const stage2El = document.getElementById('welcomeStage2');
+  const enterBtnFinal = document.getElementById('enterBtn');
+
+  if (openGiftBtnEl) {
+    openGiftBtnEl.addEventListener('click', () => {
+      AudioKit.unlock();
+      AudioKit.chime();
+      AudioKit.startBgm();
+      stage1El.classList.add('stage-hidden');
+      stage2El.classList.remove('stage-hidden');
+      const lines = stage2El.querySelectorAll('.welcome-line');
+      lines.forEach((el) => {
+        const delay = parseInt(el.getAttribute('data-delay') || '300', 10);
+        setTimeout(() => el.classList.add('show'), delay);
+      });
+      setTimeout(() => enterBtnFinal.classList.add('show'), 3600);
+    });
+  }
+
+  enterBtnFinal.addEventListener('click', () => {
+    AudioKit.unlock();
+    AudioKit.startBgm();
+    AudioKit.chime();
+    resumeAllVideos();
+    welcomeOverlay.classList.add('hidden');
+    setTimeout(() => {
+      sayBubble(pet, '欢迎登岛！点点小树叫醒大家吧 🌲', 4.0);
+    }, 450);
+    setTimeout(() => {
+      if (!bottleOpenedOnce && !document.hidden) {
+        sayBubble(pet, '海面上好像漂着一只发光的小瓶子 🍾', 4.6);
+      }
+    }, 20000);
+  });
+
+  // ---- Fingertip Stardust Trail (subtle warm sparkles on touch/move) ----
+  const sdCanvas = document.getElementById('stardustCanvas');
+  if (sdCanvas) {
+    const sdCtx = sdCanvas.getContext('2d');
+    const sdParticles = [];
+    let sdLastT = 0;
+    function resizeSd() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      sdCanvas.width = Math.floor(innerWidth * dpr);
+      sdCanvas.height = Math.floor(innerHeight * dpr);
+      sdCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeSd();
+    window.addEventListener('resize', resizeSd);
+
+    function spawnStardust(x, y, count = 2) {
+      for (let i = 0; i < count; i++) {
+        if (sdParticles.length >= 45) sdParticles.shift();
+        sdParticles.push({
+          x: x + (Math.random() - 0.5) * 10,
+          y: y + (Math.random() - 0.5) * 10,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -12 - Math.random() * 22,
+          r: 1.3 + Math.random() * 2.1,
+          life: 0,
+          maxLife: 0.55 + Math.random() * 0.45,
+          hue: 36 + Math.random() * 18,
+        });
+      }
+    }
+
+    window.addEventListener('pointerdown', (e) => spawnStardust(e.clientX, e.clientY, 5), { passive: true });
+    window.addEventListener('pointermove', (e) => {
+      const now = performance.now();
+      if (e.buttons > 0 || e.pointerType === 'touch') {
+        if (now - sdLastT > 40) {
+          sdLastT = now;
+          spawnStardust(e.clientX, e.clientY, 2);
+        }
+      }
+    }, { passive: true });
+
+    let sdPrev = performance.now();
+    function tickStardust(now) {
+      requestAnimationFrame(tickStardust);
+      const dt = Math.min((now - sdPrev) / 1000, 0.05);
+      sdPrev = now;
+      if (sdParticles.length === 0) return;
+      sdCtx.clearRect(0, 0, innerWidth, innerHeight);
+      for (let i = sdParticles.length - 1; i >= 0; i--) {
+        const p = sdParticles[i];
+        p.life += dt;
+        const k = p.life / p.maxLife;
+        if (k >= 1) { sdParticles.splice(i, 1); continue; }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        const a = (1 - k) * 0.85;
+        sdCtx.beginPath();
+        sdCtx.arc(p.x, p.y, p.r * (1 - k * 0.4), 0, Math.PI * 2);
+        sdCtx.fillStyle = `hsla(${p.hue}, 95%, 82%, ${a})`;
+        sdCtx.fill();
+      }
+    }
+    requestAnimationFrame(tickStardust);
+  }
+
+  // ---- Occasional cozy community chat ----
+  let communityChatTimer = 11;
+
+  // ================================================================
+  //  MAIN ANIMATION LOOP
+  // ================================================================
+  let running = true;
+  document.addEventListener('visibilitychange', () => {
+    running = !document.hidden;
+    AudioKit.setPaused(document.hidden);
+    if (running) { clock.getDelta(); animate(); }
+  });
+
+  const petWorld = new THREE.Vector3();
+  const tmpCamDir = new THREE.Vector3();
+  const tmpCamRight = new THREE.Vector3();
+  const UP = new THREE.Vector3(0, 1, 0);
+
+  updateUI();
+
+  function animate() {
+    if (!running) return;
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+
+    processHover();
+
+    // ---- Smooth sky theme interpolation ----
+    const th = SKY_THEMES[skyMode];
+    scene.background.lerp(th.bg, dt * 1.8);
+    scene.fog.color.lerp(th.fog, dt * 1.8);
+    sun.color.lerp(th.sunColor, dt * 1.8);
+    sun.intensity += (th.sunInt - sun.intensity) * dt * 1.8;
+    sun.position.lerp(th.sunPos, dt * 1.2);
+    hemi.color.lerp(th.hemiSky, dt * 1.8);
+    hemi.groundColor.lerp(th.hemiGnd, dt * 1.8);
+    hemi.intensity += (th.hemiInt - hemi.intensity) * dt * 1.8;
+    starMat.opacity += (th.starAlpha * (0.85 + Math.sin(t * 1.8) * 0.15) - starMat.opacity) * dt * 1.8;
+    const cTargetStar = th.starAlpha > 0.2 ? 0.92 * (0.82 + Math.sin(t * 2.2) * 0.18) : 0;
+    const cTargetLine = th.starAlpha > 0.2 ? 0.26 * (0.8 + Math.sin(t * 1.5) * 0.2) : 0;
+    cStarMat.opacity += (cTargetStar - cStarMat.opacity) * dt * 1.4;
+    cLineMat.opacity += (cTargetLine - cLineMat.opacity) * dt * 1.4;
+    ffMat.opacity += (th.fireflyAlpha * (0.75 + Math.sin(t * 2.5) * 0.25) - ffMat.opacity) * dt * 1.8;
+
+    if (ffMat.opacity > 0.02) {
+      const posArr = ffGeo.attributes.position.array;
+      for (let i = 0; i < ffCount; i++) {
+        const f = ffData[i];
+        posArr[i * 3] = f.x + Math.sin(t * f.sp + f.ph) * 0.35;
+        posArr[i * 3 + 1] = f.y + island.position.y + Math.sin(t * f.sp * 1.3 + f.ph) * 0.25;
+        posArr[i * 3 + 2] = f.z + Math.cos(t * f.sp * 0.9 + f.ph) * 0.35;
+      }
+      ffGeo.attributes.position.needsUpdate = true;
+    }
+
+    // ---- Island float & boat ----
+    island.position.y = Math.sin(t * 0.8) * 0.15;
+    if (boatPivot) {
+      boatAngle += dt * 0.32;
+      boatPivot.rotation.y = -boatAngle;
+      boatPivot.position.y = Math.sin(t * 1.7) * 0.05;
+      wakeTimer += dt;
+      if (wakeTimer >= 0.13) { wakeTimer = 0; spawnWake(); }
+    }
+
+    // ---- Walk ring fade ----
+    if (walkRingT > 0) {
+      walkRingT -= dt;
+      const k = 1 - Math.max(0, walkRingT) / 0.7;
+      walkRing.scale.setScalar(0.6 + k * 0.9);
+      walkRing.material.opacity = 0.85 * (1 - k);
+    }
+
+    // ---- Trees wind sway, wobble, regrow ----
+    for (const [idx, g] of treeGroups) {
+      if (!g.alive || wobbleTrees.has(idx)) continue;
+      const phase = t * 1.15 + idx * 1.7;
+      const gust = (Math.sin(phase) * 0.5 + Math.sin(phase * 2.3 + 1.0) * 0.5) * 0.04;
+      for (const part of g.parts) {
+        part.rotation.z = gust;
+        part.rotation.x = Math.sin(phase * 0.7 + idx) * 0.025;
+      }
+    }
+    for (const [idx, w] of wobbleTrees) {
+      w.t += dt;
+      const dur = 1.4;
+      const k = Math.max(0, 1 - w.t / dur);
+      const swing = Math.sin(w.t * 14) * 0.32 * k * k;
+      const dx = w.dirX !== undefined ? w.dirX : w.g.x;
+      const dz = w.dirZ !== undefined ? w.dirZ : w.g.z;
+      const len = Math.hypot(dx, dz) || 1;
+      for (const part of w.g.parts) {
+        part.rotation.z = -(dx / len) * swing;
+        part.rotation.x = (dz / len) * swing;
+      }
+      if (w.t >= dur) {
+        for (const part of w.g.parts) { part.rotation.x = 0; part.rotation.z = 0; }
+        wobbleTrees.delete(idx);
+      }
+    }
+    for (const [idx, g] of treeGroups) {
+      if (g.alive) continue;
+      g.regrowT -= dt;
+      if (g.regrowT <= 0) {
+        for (const part of g.parts) {
+          part.visible = true;
+          if (part.name.endsWith('_trunk')) part.scale.set(1, 1, 1);
+        }
+        g.alive = true; g.hits = 0;
+        wobbleTrees.set(idx, { t: 0, g });
+        spawnLeaves(g, 6);
+      }
+    }
+
+    // ---- Main Pet movement ----
+    let moving = false;
+    camera.getWorldDirection(tmpCamDir);
+    tmpCamRight.crossVectors(tmpCamDir, UP).normalize();
+
+    // ---- Cake Dance Party coordination ----
+    if (partyDanceT > 0) {
+      partyDanceT -= dt;
+      partyNoteT -= dt;
+      if (partyNoteT <= 0) {
+        partyNoteT = 0.32;
+        const dancers = [pet, ...buddies];
+        const dActor = dancers[Math.floor(Math.random() * dancers.length)];
+        if (dActor) spawnMusicNote(dActor.mesh.position.x, dActor.mesh.position.y, dActor.mesh.position.z);
+      }
+      // Move main pet smoothly to her dance spot and bounce/swap dance moves!
+      if (pet.danceSpot) {
+        const dx = pet.danceSpot.x - pet.mesh.position.x;
+        const dz = pet.danceSpot.z - pet.mesh.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist > 0.15) {
+          pet.mesh.position.x += (dx / dist) * 2.1 * dt;
+          pet.mesh.position.z += (dz / dist) * 2.1 * dt;
+          const dot = (dx / dist) * tmpCamRight.x + (dz / dist) * tmpCamRight.z;
+          pet.facing = dot < 0 ? -1 : 1;
+        }
+      }
+      pet.mesh.position.y = GRASS_Y + 0.33 + Math.abs(Math.sin(t * 7.5)) * 0.12;
+      pet.danceStepT = (pet.danceStepT || 0) - dt;
+      if (pet.danceStepT <= 0 && !pet.once) {
+        pet.danceStepT = 2.4;
+        petPlay(pickDance(), { once: true, limit: 2.3 });
+      }
+      if (partyDanceT <= 0) {
+        pet.mesh.position.y = GRASS_Y + 0.33;
+        for (const b of buddies) {
+          b.mesh.position.y = GRASS_Y + (b.kind === 'sheet' ? 0.28 : 0.33);
+          if (b.ai.state === 'dance') { b.ai.state = 'idle'; b.ai.timer = 1.0; }
+        }
+      }
+    } else if (sleeping) {
+      gameState.energy = Math.min(100, gameState.energy + dt * 10);
+      const moveKey = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].some(k => keys.has(k));
+      if (moveKey) {
+        sleeping = false;
+        petPlay(ANIM.sleepWake, { once: true, limit: 2.5 });
+      }
+    } else if (!busy) {
+      let autoMoving = false;
+      if (auto) {
+        let tx = 0, tz = 0, reach = 0.25, valid = false;
+        if (auto.kind === 'tree') {
+          const g = treeGroups.get(auto.idx);
+          if (g && g.alive) { tx = g.x; tz = g.z; reach = TREE_REACH; valid = true; }
+          else auto = null;
+        } else if (auto.kind === 'rock') {
+          const r = auto.obj;
+          if (r && r.userData.stones > 0) { tx = r.position.x; tz = r.position.z; reach = ROCK_REACH; valid = true; }
+          else auto = null;
+        } else if (auto.kind === 'point') {
+          tx = auto.x; tz = auto.z; reach = 0.2; valid = true;
+        }
+        if (valid) {
+          const dx = tx - pet.mesh.position.x;
+          const dz = tz - pet.mesh.position.z;
+          const d = Math.hypot(dx, dz);
+          if (d > reach * 0.85) {
+            const speed = 1.75;
+            pet.mesh.position.x += (dx / d) * speed * dt;
+            pet.mesh.position.z += (dz / d) * speed * dt;
+            const dot = (dx / d) * tmpCamRight.x + (dz / d) * tmpCamRight.z;
+            pet.facing = dot < 0 ? -1 : 1;
+            autoMoving = true;
+          } else {
+            const target = auto; auto = null;
+            if (target.kind === 'tree') startChop(target.idx);
+            else if (target.kind === 'rock') startMine(target.obj);
+          }
+        }
+      }
+
+      let ix = 0, iz = 0;
+      if (keys.has('KeyW') || keys.has('ArrowUp')) iz -= 1;
+      if (keys.has('KeyS') || keys.has('ArrowDown')) iz += 1;
+      if (keys.has('KeyA') || keys.has('ArrowLeft')) ix -= 1;
+      if (keys.has('KeyD') || keys.has('ArrowRight')) ix += 1;
+      const keyMoving = ix !== 0 || iz !== 0;
+      if (keyMoving) auto = null;
+      moving = autoMoving || keyMoving;
+
+      if (keyMoving) {
+        const fwd = tmpCamDir.clone(); fwd.y = 0; fwd.normalize();
+        const right = new THREE.Vector3().crossVectors(fwd, UP).normalize();
+        const move = new THREE.Vector3().addScaledVector(fwd, -iz).addScaledVector(right, ix).normalize();
+        const speed = 1.75;
+        pet.mesh.position.x += move.x * speed * dt;
+        pet.mesh.position.z += move.z * speed * dt;
+        const r = Math.hypot(pet.mesh.position.x, pet.mesh.position.z);
+        if (r > 2.75) { pet.mesh.position.x *= 2.75 / r; pet.mesh.position.z *= 2.75 / r; }
+        const dot = move.x * tmpCamRight.x + move.z * tmpCamRight.z;
+        pet.facing = dot < 0 ? -1 : 1;
+      }
+
+      if (moving && pet.current !== ANIM.walk && pet.current !== ANIM.crab) {
+        petPlay(Math.random() < 0.72 ? ANIM.walk : ANIM.crab);
+      } else if (!moving && (pet.current === ANIM.walk || pet.current === ANIM.crab)) {
+        petPlay(ANIM.idle);
+      }
+
+      // Lively autonomous idle behaviors for main pet (whale girl) so she feels super alive!
+      if (!moving && !pet.once && welcomeOverlay.classList.contains('hidden')) {
+        petIdleActionT -= dt;
+        if (petIdleActionT <= 0) {
+          petIdleActionT = 3.2 + Math.random() * 2.8;
+          if (Math.random() < 0.42) {
+            // spontaneous short joyful stroll on the lawn
+            const ang = Math.random() * Math.PI * 2;
+            const rad = 0.6 + Math.random() * 1.7;
+            auto = { kind: 'point', x: Math.cos(ang) * rad, z: Math.sin(ang) * rad };
+          } else {
+            // play one of her expressive animations!
+            petPlay(pickLively(), { once: true, limit: 2.8 });
+          }
+        }
+      }
+
+      if (fire) {
+        const d = Math.hypot(pet.mesh.position.x - fire.grp.position.x, pet.mesh.position.z - fire.grp.position.z);
+        if (d < 1.8) gameState.energy = Math.min(100, gameState.energy + dt * 4);
+      }
+    }
+
+    actorUpdateAnim(pet, dt);
+
+    // ---- Buddy independent AI state machines ----
+    for (const b of buddies) {
+      if (b.popT < 1) {
+        b.popT = Math.min(1, b.popT + dt * 2.2);
+        const s = 0.25 + 0.75 * (1 - Math.pow(1 - b.popT, 3));
+        b.mesh.scale.set(s, s, s);
+      }
+      if (b.kind === 'sheet') {
+        sheetUpdate(b.sa, dt, b.facing);
+        if (b.ai.state === 'walk') {
+          const want = b.facing >= 0 ? 'run' : 'runL';
+          if (b.sa.current !== want) sheetPlay(b.sa, want);
+        } else if (b.ai.state === 'idle' && (b.sa.current === 'run' || b.sa.current === 'runL')) {
+          sheetPlay(b.sa, 'idle');
+        }
+      } else {
+        actorUpdateAnim(b, dt);
+      }
+
+      const A = b.ai;
+      if (b.hitsDuration > 0) {
+        b.hitsTimer += dt;
+        for (const h of b.hits) {
+          if (!h.done && b.hitsTimer >= h.at) { h.done = true; h.fn && h.fn(); }
+        }
+        if (b.hitsTimer >= b.hitsDuration) {
+          const cb = b.onHitsEnd;
+          b.hits = []; b.hitsDuration = 0;
+          if (b.kind === 'sheet') sheetPlay(b.sa, 'idle');
+          cb && cb();
+        }
+      }
+      if (A.state === 'dance') {
+        if (b.danceSpot) {
+          const dx = b.danceSpot.x - b.mesh.position.x;
+          const dz = b.danceSpot.z - b.mesh.position.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist > 0.16) {
+            b.mesh.position.x += (dx / dist) * 2.0 * dt;
+            b.mesh.position.z += (dz / dist) * 2.0 * dt;
+            const dot = (dx / dist) * tmpCamRight.x + (dz / dist) * tmpCamRight.z;
+            b.facing = dot < 0 ? -1 : 1;
+          }
+        }
+        const baseY = GRASS_Y + (b.kind === 'sheet' ? 0.28 : 0.33);
+        b.mesh.position.y = baseY + Math.abs(Math.sin(t * 7.8 + (b.id.charCodeAt(0) % 5))) * 0.13;
+        b.danceStepT = (b.danceStepT || 0) - dt;
+        if (b.danceStepT <= 0) {
+          b.danceStepT = 2.1;
+          if (b.kind === 'sheet') {
+            sheetPlay(b.sa, b.sa.current === 'jump' ? 'click' : 'jump');
+          } else if (!b.once) {
+            actorPlay(b, pickDance(), { once: true, limit: 2.0 });
+          }
+        }
+        continue;
+      }
+      if (b.kind !== 'sheet' && b.once) continue;
+
+      switch (A.state) {
+        case 'idle': {
+          A.timer -= dt;
+          if (A.timer <= 0) {
+            if (A.workCount >= 2) {
+              A.state = 'rest';
+              A.restUntil = 2.6 + Math.random() * 2.2;
+              if (b.kind === 'sheet') sheetPlay(b.sa, 'click');
+              else actorPlay(b, pickLively(), { once: true, limit: 2.6 });
+            } else {
+              let target = null;
+              if (b.favor === 'berry') {
+                // Claude-niang: pick a DIFFERENT tree or scenic meadow spot so she actively roams!
+                const aliveTrees = [...treeGroups.entries()].filter(([, g]) => g.alive);
+                const farTrees = aliveTrees.filter(([idx, g]) => idx !== A.lastTreeIdx && Math.hypot(b.mesh.position.x - g.x, b.mesh.position.z - g.z) > 1.2);
+                const pool = farTrees.length ? farTrees : aliveTrees;
+                if (pool.length && Math.random() < 0.7) {
+                  const [idx, g] = pool[Math.floor(Math.random() * pool.length)];
+                  A.lastTreeIdx = idx;
+                  // stop slightly in front of tree rather than inside trunk
+                  const ang = Math.atan2(g.z, g.x) + (Math.random() - 0.5) * 1.2;
+                  target = { kind: 'berry', idx, g, ox: Math.cos(ang) * 0.65, oz: Math.sin(ang) * 0.65 };
+                } else {
+                  const a = Math.random() * Math.PI * 2;
+                  const rad = 0.7 + Math.random() * 1.8;
+                  target = { kind: 'wander', x: Math.cos(a) * rad, z: Math.sin(a) * rad };
+                }
+              } else if (b.favor === 'chop') {
+                const aliveTrees = [...treeGroups.entries()].filter(([, g]) => g.alive);
+                if (aliveTrees.length) {
+                  aliveTrees.sort((a, c) => Math.hypot(b.mesh.position.x - a[1].x, b.mesh.position.z - a[1].z) - Math.hypot(b.mesh.position.x - c[1].x, b.mesh.position.z - c[1].z));
+                  const pick = aliveTrees[Math.random() < 0.65 ? 0 : Math.floor(Math.random() * aliveTrees.length)];
+                  target = { kind: 'tree', idx: pick[0], g: pick[1] };
+                }
+              } else if (b.favor === 'mine') {
+                const availRocks = rocks.filter(r => r.userData.stones > 0);
+                if (availRocks.length && Math.random() < 0.65) {
+                  const r = availRocks[Math.floor(Math.random() * availRocks.length)];
+                  target = { kind: 'rock', r };
+                } else {
+                  // Gemini-niang lively roam + emote when rocks are empty or taking a stroll
+                  const a = Math.random() * Math.PI * 2;
+                  const rad = 0.7 + Math.random() * 1.9;
+                  target = { kind: 'wander', x: Math.cos(a) * rad, z: Math.sin(a) * rad };
+                }
+              }
+              if (target) { A.target = target; A.state = 'walk'; }
+              else { A.state = 'rest'; A.restUntil = 2.2; }
+            }
+          }
+          break;
+        }
+        case 'walk': {
+          const T = A.target;
+          if (!T || (T.kind === 'tree' && !T.g.alive)) { A.state = 'idle'; A.timer = 0.8; break; }
+          const tx = T.kind === 'rock' ? T.r.position.x : (T.kind === 'wander' ? T.x : (T.g.x + (T.ox || 0)));
+          const tz = T.kind === 'rock' ? T.r.position.z : (T.kind === 'wander' ? T.z : (T.g.z + (T.oz || 0)));
+          const dx = tx - b.mesh.position.x;
+          const dz = tz - b.mesh.position.z;
+          const d = Math.hypot(dx, dz);
+          const stopDist = T.kind === 'wander' ? 0.35 : (T.kind === 'berry' ? 0.55 : 1.05);
+          if (d > stopDist) {
+            const speed = 1.45;
+            b.mesh.position.x += (dx / d) * speed * dt;
+            b.mesh.position.z += (dz / d) * speed * dt;
+            const dot = (dx / d) * tmpCamRight.x + (dz / d) * tmpCamRight.z;
+            b.facing = dot < 0 ? -1 : 1;
+            if (b.kind !== 'sheet' && b.current !== ANIM.walk) actorPlay(b, ANIM.walk);
+          } else {
+            if (T.kind === 'wander') {
+              A.state = 'rest';
+              A.restUntil = 2.2 + Math.random() * 1.8;
+              if (b.kind === 'sheet') sheetPlay(b.sa, Math.random() < 0.5 ? 'click' : 'jump');
+              else actorPlay(b, pickLively(), { once: true, limit: 2.6 });
+            } else if (T.kind === 'tree') {
+              A.state = 'chop';
+              if (b.kind === 'sheet') sheetPlay(b.sa, 'work');
+              else actorPlay(b, ANIM.chop, { once: true, limit: 3.1 });
+              b.hits = [0.75, 1.55, 2.35].map(at => ({ at, fn: () => {
+                if (!T.g.alive) return;
+                T.g.hits++;
+                AudioKit.thock();
+                wobbleTrees.set(T.idx, { t: 0, g: T.g, dirX: T.g.x - b.mesh.position.x, dirZ: T.g.z - b.mesh.position.z });
+                spawnChips(T.g.x, GRASS_Y + 0.45, T.g.z);
+                if (T.g.hits >= 3) onTreeFelled(T.idx, T.g, b.name);
+              }, done: false }));
+              b.hitsTimer = 0; b.hitsDuration = 3.1;
+              b.onHitsEnd = () => { b.ai.workCount++; b.ai.state = 'idle'; b.ai.timer = 1.4 + Math.random() * 1.5; };
+            } else if (T.kind === 'rock') {
+              A.state = 'mine';
+              if (b.kind === 'sheet') sheetPlay(b.sa, 'work');
+              else actorPlay(b, ANIM.chop, { once: true, limit: 1.7 });
+              b.hits = [{ at: 0.85, fn: () => {
+                if (T.r.userData.stones > 0) {
+                  T.r.userData.stones--;
+                  AudioKit.thock();
+                  spawnDrop('stone', T.r.position.x, GRASS_Y + 0.4, T.r.position.z);
+                }
+              }, done: false }];
+              b.hitsTimer = 0; b.hitsDuration = 1.7;
+              b.onHitsEnd = () => { b.ai.workCount++; b.ai.state = 'idle'; b.ai.timer = 1.4 + Math.random() * 1.5; };
+            } else {
+              A.state = 'gather';
+              if (b.kind === 'sheet') sheetPlay(b.sa, 'review');
+              b.hits = []; b.hitsTimer = 0; b.hitsDuration = 2.0;
+              b.onHitsEnd = () => {
+                spawnDrop('berry', b.mesh.position.x + (Math.random() - 0.5) * 0.4, GRASS_Y + 0.4, b.mesh.position.z + (Math.random() - 0.5) * 0.4);
+                b.ai.workCount++; b.ai.state = 'idle'; b.ai.timer = 1.2 + Math.random() * 1.4;
+              };
+            }
+          }
+          break;
+        }
+        case 'rest': {
+          A.restUntil -= dt;
+          if (A.restUntil <= 0) { A.state = 'idle'; A.timer = 0.8 + Math.random() * 1.2; A.workCount = 0; }
+          break;
+        }
+      }
+
+      if (b.kind !== 'sheet') {
+        if (!b.once && A.state === 'walk' && b.current !== ANIM.walk) actorPlay(b, ANIM.walk);
+        if (!b.once && A.state !== 'walk' && b.current === ANIM.walk) actorPlay(b, ANIM.idle);
+      }
+    }
+
+    // ---- Occasional cozy community chat bubbles ----
+    if (buddies.length > 0 && welcomeOverlay.classList.contains('hidden')) {
+      communityChatTimer -= dt;
+      if (communityChatTimer <= 0) {
+        communityChatTimer = 10 + Math.random() * 7;
+        const b = buddies[Math.floor(Math.random() * buddies.length)];
+        const pool = gameState.celebrated ? [b.def.bdayLine, ...b.def.chatLines] : b.def.chatLines;
+        sayBubble(b, pool[Math.floor(Math.random() * pool.length)], 3.6);
+      }
+    }
+
+    // ---- Update speech bubbles ----
+    for (let i = activeBubbles.length - 1; i >= 0; i--) {
+      const B = activeBubbles[i];
+      B.life += dt;
+      B.sprite.position.set(
+        B.actor.mesh.position.x,
+        B.actor.mesh.position.y + 0.72 + Math.sin(B.life * 3) * 0.03,
+        B.actor.mesh.position.z
+      );
+      if (B.life > B.maxLife - 0.5) {
+        B.sprite.material.opacity = Math.max(0, (B.maxLife - B.life) / 0.5);
+      }
+      if (B.life >= B.maxLife) {
+        B.actor.mesh.parent.remove(B.sprite);
+        B.sprite.material.map.dispose();
+        activeBubbles.splice(i, 1);
+      }
+    }
+
+    // ---- Emote sprite ----
+    if (emoteT > 0) {
+      emoteT -= dt;
+      emoteSprite.position.set(pet.mesh.position.x, pet.mesh.position.y + 0.62, pet.mesh.position.z);
+      emoteSprite.material.opacity = Math.min(1, emoteT / 0.4);
+      if (emoteT <= 0) emoteSprite.visible = false;
+    }
+
+    // ---- Campfire & Birthday Cake animations ----
+    if (fire) {
+      fire.fl1.scale.y = 1 + Math.sin(t * 11) * 0.16 + Math.sin(t * 23) * 0.07;
+      fire.fl2.scale.y = 1 + Math.sin(t * 13 + 1) * 0.2;
+      fire.light.intensity = 2.6 + Math.sin(t * 9) * 0.45 + Math.random() * 0.25;
+      smokeTimer += dt;
+      if (smokeTimer >= 0.42) { smokeTimer = 0; spawnSmoke(); }
+    }
+    if (cake) {
+      if (cake.popT < 1) {
+        cake.popT = Math.min(1, cake.popT + dt * 2.2);
+        const s = 1 - Math.pow(1 - cake.popT, 3);
+        cake.grp.scale.setScalar(Math.max(0.01, s));
+      }
+      if (cake.wishT > 0) cake.wishT = Math.max(0, cake.wishT - dt);
+      const flameVis = cake.wishT > 0.7 ? 0.12 : 1;
+      cake.flames.forEach((fl, idx) => {
+        fl.scale.set(flameVis, flameVis * (0.9 + Math.sin(t * 15 + idx * 2) * 0.18), flameVis);
+      });
+      cake.light.intensity = flameVis * (1.7 + Math.sin(t * 12) * 0.25);
+    }
+
+    updateSmoke(dt);
+    updateChips(dt);
+    updateDrops(dt);
+    updateLeaves(dt);
+    updateRipples(dt);
+    updateWake(dt);
+    updateFireworks(dt);
+    updateMusicNotes(dt);
+    updateWishLanterns(dt);
+    // Gentle drifting glow bottle on water
+    bottleAngle += dt * 0.14;
+    const bRad = 4.35;
+    memBottle.grp.position.set(
+      Math.cos(bottleAngle) * bRad,
+      -0.24 + Math.sin(t * 2.1) * 0.07,
+      Math.sin(bottleAngle) * bRad
+    );
+    memBottle.grp.rotation.y = -bottleAngle + Math.sin(t * 1.1) * 0.25;
+    memBottle.grp.rotation.z = 0.42 + Math.sin(t * 1.8) * 0.14;
+    if (!bottleOpenedOnce) {
+      const hs = 1.32 + Math.sin(t * 2.8) * 0.24;
+      memBottle.halo.scale.set(hs, hs, 1);
+      memBottle.halo.material.opacity = 0.78 + Math.sin(t * 3.2) * 0.22;
+    } else {
+      memBottle.halo.scale.set(1.12, 1.12, 1);
+      memBottle.halo.material.opacity = 0.60 + Math.sin(t * 2.6) * 0.22;
+    }
+
+    // Gentle camera tracking around island center / pet blend
+    pet.mesh.getWorldPosition(petWorld);
+    petWorld.multiplyScalar(0.35);
+    petWorld.y = Math.max(0.1, petWorld.y);
+    controls.target.lerp(petWorld, 0.04);
+
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
