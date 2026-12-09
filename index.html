@@ -459,8 +459,8 @@
     <div id="welcomeStage2" class="welcome-stage stage-hidden">
       <h1>梁跃越同学，生日快乐 🎂</h1>
       <div class="welcome-lines">
-        <div class="welcome-line" data-delay="250">新的一岁，愿你被晚风和温柔接住。</div>
-        <div class="welcome-line" data-delay="1150">给你搭了一座小小的落日悬浮岛，</div>
+        <div class="welcome-line" data-delay="250">新的一岁啦，先祝你生日快乐。</div>
+        <div class="welcome-line" data-delay="1150">闲着给你搭了一座小小的落日悬浮岛，</div>
         <div class="welcome-line" data-delay="2050">岛上有小伙伴、有烟花和许愿天灯，</div>
         <div class="welcome-line" data-delay="2950">海面上还漂着几封写给你的小纸条 ✨</div>
       </div>
@@ -484,7 +484,7 @@
 <!-- Celebration Banner -->
 <div id="banner">
   <div class="main-title">梁跃越同学，生日快乐 ✨</div>
-  <div class="sub-title">愿你步履从容，所行皆坦途，岁岁常欢愉 🎂</div>
+  <div class="sub-title">新的一岁顺顺当当，开心最重要 🎂</div>
 </div>
 
 <!-- Bag Popover -->
@@ -524,6 +524,7 @@
         <span class="bottle-dot active"></span>
         <span class="bottle-dot"></span>
         <span class="bottle-dot"></span>
+        <span class="bottle-dot"></span>
       </div>
       <button id="nextBottleBtn" class="bottle-next-btn">再捞一个 🍾</button>
     </div>
@@ -537,13 +538,11 @@
     <div class="postcard-stamp">📮 ISLAND POST · HAPPY BIRTHDAY</div>
     <h2>梁跃越同学，生日快乐 🎂</h2>
     <div class="letter-body">
-      <p>新的一岁啦。一直觉得你很厉害，不管换到什么新环境、什么节奏，总能很快适应，把日子过得稳稳当当的。</p>
-      <p>祝你今年<strong>工作</strong>顺心，付出都有回响，少一些内耗，多一些踏实的成就感；</p>
-      <p>祝你<strong>学习</strong>精进，想拿下的东西都能一步步稳稳握在手里；</p>
-      <p>祝你<strong>生活</strong>明朗，三餐温暖，常遇好风景，也总能被这个世界温柔以待。</p>
-      <p>生日快乐，愿你自由、健康、开心，岁岁年年，自在发光 ✨</p>
+      <p>新的一岁啦。一直觉得你挺厉害的，不管换到什么新环境、遇到什么事，适应得都特别快，总能把自己的日子安排得明明白白。</p>
+      <p>也没什么太华丽的词，就是真心祝你今年<strong>工作</strong>顺心一点，别太累，付出的努力都有回报；<strong>学习</strong>和想提升的地方也能一步步稳稳拿下；平时<strong>生活</strong>里少点烦心事，吃好睡好，多碰上些让人开心的小事。</p>
+      <p>不管以后走到哪一步，都祝你自由、健康、开心，照顾好自己 ✨</p>
     </div>
-    <div class="letter-sign">—— 来自这座为你点亮的小岛 🏝️</div>
+    <div class="letter-sign">—— 2026 · 12 · 10，一座为你搭的小岛 🏝️</div>
     <div class="postcard-actions">
       <button id="replayFireworkBtn" class="btn-firework">再放一次烟花 🎆</button>
       <button id="keepExploringBtn" class="btn-keep">继续逛逛小岛</button>
@@ -1972,7 +1971,7 @@ function setup(gltf) {
       anims: { idle: [0, 6], run: [1, 8], runL: [2, 8], click: [3, 4], jump: [4, 5], work: [7, 6], review: [8, 6] },
       favor: 'chop',
       quip: '来帮忙砍木柴啦！',
-      bdayLine: '梁跃越同学，工作顺顺利利呀 ✨',
+      bdayLine: '梁跃越同学，今年工作顺顺利利呀 ✨',
       chatLines: ['今天也要好好开心呀 ✨', '海面上有个发光的小瓶子在漂耶 🍾', '海风吹着好舒服～', '偷偷藏了一箱烟花在树后 🎆'],
     },
     {
@@ -1981,14 +1980,14 @@ function setup(gltf) {
       anims: { idle: [0, 6], run: [1, 8], runL: [2, 8], click: [3, 4], jump: [4, 5], work: [7, 6], review: [8, 6] },
       favor: 'berry',
       quip: '我去采点甜浆果装饰蛋糕～',
-      bdayLine: '愿你永远保持好奇与好心情 🎂',
+      bdayLine: '祝你吃好睡好，少点烦心事 🎂',
       chatLines: ['吹吹海风，烦恼都飘走啦 🌊', '今天是特别的日子呢 ✨', '累了就看看星空歇一会儿吧', '这边的浆果好甜呀 🫐'],
     },
     {
       id: 'gemini', name: 'Gemini娘', kind: 'webm',
       tint: 0x8cc2ff, favor: 'mine',
       quip: '围篝火的石头包在我身上！',
-      bdayLine: '不管去哪都能稳稳接住、自在发光 🌟',
+      bdayLine: '你适应力那么强，在哪肯定都过得超好 🌟',
       chatLines: ['你一直都很棒，今天只管开心就好 🌟', '今晚的星星肯定很亮 🌌', '小船绕着岛转圈圈真治愈～', '抬头看看夜空，说不定有惊喜哦 ✨'],
     },
   ];
@@ -2101,10 +2100,10 @@ function setup(gltf) {
   const lanternRimGeo = new THREE.TorusGeometry(0.105, 0.009, 6, 14);
   const lanternCoreGeo = new THREE.SphereGeometry(0.038, 8, 8);
   const WISH_QUOTES = [
-    '🏮 许愿天灯升空啦：愿你工作顺心，所行皆坦途 ✨',
-    '🏮 天灯载着心愿飞向星空：愿你岁岁常欢愉 🎂',
-    '🏮 放飞一盏暖光天灯：愿你学习精进，自在发光 🌟',
-    '🏮 许愿成功：愿你三餐温暖，常遇好风景 ✨',
+    '🏮 天灯飞上去啦：祝你工作顺顺利利，别太累 ✨',
+    '🏮 天灯带着心愿飞向星空：祝你吃好睡好，开心最重要 🎂',
+    '🏮 放飞一盏暖光天灯：祝你想学的、想要的都能慢慢拿下 🌟',
+    '🏮 许愿成功：祝你少点烦心事，每天都有好心情 ✨',
   ];
   let wishQuoteIdx = 0;
 
@@ -2248,7 +2247,11 @@ function setup(gltf) {
     },
     {
       title: '🎮 一起闯关的时光',
-      text: '一起玩《双人成行》的那段时间真的很开心，不管是配合过关还是互相坑着笑成一团，都是很珍贵的回忆。往后的日子里，也祝你在人生的新关卡里一路通关、玩得尽兴！',
+      text: '一起玩《双人成行》的那段时间真的很开心，不管是配合过关还是互相坑着笑成一团，现在想起来都挺乐的。以后也祝你不管遇到什么新关卡，都能顺顺利利通关、玩得开心！',
+    },
+    {
+      title: '🕯️ 骑士与恶龙的小剧场',
+      text: '还记得咱们在《光·遇》里即兴演出来的那个「骑士和恶龙」的故事吗？那时候胡乱接戏居然演得有模有样的，后来还一直留在了我的灵感里。现在想起来还是觉得那段瞎折腾的时光特别好玩——祝你新的一岁也一直有好心情和奇思妙想，不管碰到什么“恶龙”都能轻松搞定！',
     },
   ];
   let currentBottleIdx = 0;
