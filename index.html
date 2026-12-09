@@ -1866,6 +1866,15 @@ function setup(gltf) {
       flames.push(flame);
     });
 
+    // generous invisible hit volume so mobile finger taps on the cake never miss
+    const hitZone = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.68, 0.68, 1.05, 16),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    hitZone.position.y = 0.45;
+    hitZone.name = 'birthday_cake';
+    grp.add(hitZone);
+
     const light = new THREE.PointLight(0xffcf70, 1.8, 5, 2);
     light.position.y = 0.78;
     grp.add(light);
@@ -2837,8 +2846,11 @@ function setup(gltf) {
     const hits = raycaster.intersectObjects(pickables, true);
     if (!hits.length) return;
 
-    // prioritize non-ground objects over walkPlane
-    const hit = hits.find(h => h.object !== walkPlane) || hits[0];
+    // prioritize special interactive props (shooting star / bottle / cake) over transparent character planes & walkPlane
+    const starHit = hits.find(h => ownerOf(h.object)?.kind === 'shooting_star' && sStarState.active);
+    const bottleHit = hits.find(h => ownerOf(h.object)?.kind === 'bottle');
+    const cakeHit = hits.find(h => ownerOf(h.object)?.kind === 'cake');
+    const hit = starHit || bottleHit || cakeHit || hits.find(h => h.object !== walkPlane) || hits[0];
     const own = ownerOf(hit.object);
     if (!own) return;
 
@@ -2950,6 +2962,27 @@ function setup(gltf) {
         sleeping = false;
         showWalkRing(localPt.x, localPt.z);
       }
+    }
+  });
+
+  // Top quest pill: once cake is out, tapping it also triggers blow-candles wish as a handy shortcut
+  questPill.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!cake) return;
+    AudioKit.unlock();
+    cake.wishT = 1.6;
+    AudioKit.chime();
+    showMsg('🕯️ 蜡烛吹灭啦！小伙伴们一起跳生日舞 💃🎂', 3600);
+    startCakeDanceParty();
+    for (let i = 0; i < 4; i++) {
+      setTimeout(() => launchFirework((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10, Math.random()), i * 360);
+    }
+    for (let j = 0; j < 3; j++) {
+      setTimeout(() => {
+        const cx = cake ? cake.grp.position.x : 0;
+        const cz = cake ? cake.grp.position.z : 0.85;
+        launchWishLantern(cx + (j - 1) * 0.65, cz + (Math.random() - 0.5) * 0.5, false);
+      }, 500 + j * 450);
     }
   });
 
