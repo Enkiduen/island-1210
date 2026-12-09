@@ -784,18 +784,10 @@
   </div>
 </div>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "./lib/three.module.js",
-    "three/addons/": "./lib/"
-  }
-}
-</script>
 <script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as THREE from './lib/three.module.js';
+import { OrbitControls } from './lib/controls/OrbitControls.js';
+import { GLTFLoader } from './lib/loaders/GLTFLoader.js';
 
 // ================================================================
 //  AUDIO KIT — Ambient ocean + tactile SFX + Crystal Music Box
