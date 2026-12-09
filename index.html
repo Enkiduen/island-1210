@@ -729,7 +729,7 @@
           <div class="flip-img-wrap sketch-bg">
             <img src="assets/rain-sketch.webp" alt="雨中速写画">
           </div>
-          <div class="flip-caption">🎨 我非常喜欢这幅画。</div>
+          <div class="flip-caption">🎨 还记得这幅画吗？是你画的，我到现在都非常喜欢。</div>
         </div>
       </div>
     </div>
@@ -2113,7 +2113,7 @@ function setup(gltf) {
     flipToggleBtnEl.textContent = flipped ? '🔄 翻回正面' : '🔄 翻到背面';
     if (notify) {
       AudioKit.chime();
-      if (flipped) showMsg('🎨 我非常喜欢这幅画。', 3200);
+      if (flipped) showMsg('🎨 还记得这幅画吗？是你画的，我到现在都非常喜欢。', 3600);
     }
   }
   function openFrameModal() {
