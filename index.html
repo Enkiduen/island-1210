@@ -454,7 +454,7 @@
   }
   #readStoryLink:active { transform: scale(0.96); }
   #storyModal {
-    position: fixed; inset: 0; z-index: 45;
+    position: fixed; inset: 0; z-index: 65;
     display: flex; align-items: center; justify-content: center;
     padding: 16px;
     background: rgba(7, 11, 22, 0.72);
@@ -488,7 +488,7 @@
 
   /* ---- Interactive 3D Flip Wooden Picture Frame Modal ---- */
   #frameModal {
-    position: fixed; inset: 0; z-index: 42;
+    position: fixed; inset: 0; z-index: 60;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 18px;
     background: rgba(7, 11, 22, 0.72);
@@ -519,7 +519,8 @@
     box-shadow: 0 22px 54px rgba(0,0,0,0.58), inset 0 2px 3px rgba(255,220,175,0.28), inset 0 -3px 6px rgba(0,0,0,0.45);
     display: flex; flex-direction: column;
   }
-  .flip-face.back { transform: rotateY(180deg); }
+  .flip-face.front { transform: rotateY(0deg) translateZ(1px); }
+  .flip-face.back { transform: rotateY(180deg) translateZ(1px); }
   .flip-mat {
     flex: 1; min-height: 0;
     background: #fcf8ef;
@@ -2215,8 +2216,8 @@ function setup(gltf) {
     }
     gameState.wood -= 2;
     memoryFrame = buildMemoryFrame();
-    memoryFrame.grp.position.set(0.98, GRASS_Y, 0.92);
-    memoryFrame.grp.rotation.y = -0.45;
+    memoryFrame.grp.position.set(0.92, GRASS_Y, 0.78);
+    memoryFrame.grp.rotation.y = 0.72;
     island.add(memoryFrame.grp);
     pickables.push(memoryFrame.grp);
     AudioKit.chime();
@@ -2833,7 +2834,11 @@ function setup(gltf) {
     }
 
     if (gameState.celebrated) {
-      questText.textContent = '🎂 梁跃越同学，生日快乐 · 点蛋糕许愿 ✨';
+      if (!memoryFrame && gameState.wood >= 2) {
+        questText.textContent = '🖼️ 木头够啦！点左下角「画框」有惊喜 ✨';
+      } else {
+        questText.textContent = '🎂 梁跃越同学，生日快乐 · 点蛋糕许愿 ✨';
+      }
       questPill.classList.add('ready');
       celebrateBtn.classList.add('glow');
     } else if (buddies.length < BUDDY_DEFS.length) {
@@ -2992,6 +2997,24 @@ function setup(gltf) {
       if (showCardAfter && firstTime) openCard();
     }, 5200);
   }
+
+  // Gentle hint for the craftable wooden frame after closing the birthday postcard
+  let frameHinted = false;
+  function maybeHintFrame() {
+    if (frameHinted || memoryFrame || !fire) return;
+    frameHinted = true;
+    setTimeout(() => {
+      if (memoryFrame) return;
+      const tip = gameState.wood >= 2
+        ? '木头够啦！点左下角做个画框看看吧 🖼️'
+        : '攒 2 根木头点左下角能做画框，藏了东西哦 🖼️';
+      sayBubble(pet, tip, 4.6);
+      showMsg('✨ ' + tip, 3800);
+    }, 1500);
+  }
+  document.getElementById('closeCardBtn').addEventListener('click', maybeHintFrame);
+  document.getElementById('keepExploringBtn').addEventListener('click', maybeHintFrame);
+  cardModal.addEventListener('click', (e) => { if (e.target === cardModal) maybeHintFrame(); });
 
   // ---- Dock & Modal button wiring ----
   fireBtn.addEventListener('click', (e) => {
@@ -3934,7 +3957,7 @@ function setup(gltf) {
     }
     if (memoryFrame && memoryFrame.popT < 1) {
       memoryFrame.popT = Math.min(1, memoryFrame.popT + dt * 2.2);
-      const s = 1 - Math.pow(1 - memoryFrame.popT, 3);
+      const s = 1.22 * (1 - Math.pow(1 - memoryFrame.popT, 3));
       memoryFrame.grp.scale.setScalar(Math.max(0.01, s));
     }
     if (cake) {
