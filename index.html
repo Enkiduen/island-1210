@@ -60,6 +60,29 @@
     border-color: rgba(255, 214, 128, 0.55);
     box-shadow: 0 0 18px rgba(255, 198, 92, 0.25);
   }
+  #questPill.intro-guide {
+    border-color: rgba(255, 224, 154, 0.58);
+    animation: questNudge 1.8s ease-in-out 2;
+  }
+  @keyframes questNudge {
+    0%, 100% { box-shadow: 0 6px 20px rgba(0,0,0,0.22); }
+    50% { box-shadow: 0 0 18px rgba(255, 214, 128, 0.52); }
+  }
+  .sound-hint {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    left: 14px;
+    z-index: 41;
+    font-size: 11.5px;
+    color: rgba(243, 246, 252, 0.76);
+    background: rgba(14, 19, 32, 0.48);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 5px 11px;
+    letter-spacing: 0.03em;
+    pointer-events: none;
+  }
   #questText {
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
@@ -546,6 +569,7 @@
     margin-top: 10px;
     text-align: center;
     font-size: 13.5px;
+    line-height: 1.55;
     font-weight: 600;
     color: #4b3826;
     letter-spacing: 0.03em;
@@ -581,6 +605,7 @@
 
 <!-- Welcome Screen (Two-Stage Gentle Reveal + Soft BGM) -->
 <div id="welcomeOverlay">
+  <div class="sound-hint">🎧 建议开启声音</div>
   <div class="welcome-card">
     <div class="welcome-badge">✦ 2026 · 12 · 10 ✦</div>
     <div id="welcomeStage1" class="welcome-stage">
@@ -607,7 +632,7 @@
 
 <!-- Top HUD -->
 <div id="topbar">
-  <div id="questPill"><span id="questText">🌱 轻点小树，叫醒岛上小伙伴 (0/3)</span></div>
+  <div id="questPill"><span id="questText">👆 先点点岛上的小树，叫醒小伙伴 (0/3)</span></div>
   <div class="top-right">
     <button id="bagBtn" class="icon-btn" title="背包 (B)">🎒</button>
     <button id="muteBtn" class="icon-btn" title="声音开关">🔊</button>
@@ -729,7 +754,7 @@
           <div class="flip-img-wrap sketch-bg">
             <img src="assets/rain-sketch.webp" alt="雨中速写画">
           </div>
-          <div class="flip-caption">🎨 还记得这幅画吗？是你画的，我到现在都非常喜欢。</div>
+          <div class="flip-caption">🎨 还记得这幅画吗？是你画的，<br>我到现在都非常喜欢。</div>
         </div>
       </div>
     </div>
@@ -2836,16 +2861,18 @@ function setup(gltf) {
     if (gameState.celebrated) {
       if (!memoryFrame && gameState.wood >= 2) {
         questText.textContent = '🖼️ 木头够啦！点左下角「画框」有惊喜 ✨';
+      } else if (!memoryFrame) {
+        questText.textContent = '🎂 点蛋糕许愿 ✨ · 攒2根木头可做画框';
       } else {
         questText.textContent = '🎂 梁跃越同学，生日快乐 · 点蛋糕许愿 ✨';
       }
       questPill.classList.add('ready');
       celebrateBtn.classList.add('glow');
     } else if (buddies.length < BUDDY_DEFS.length) {
-      questText.textContent = `🌱 轻点小树叫醒小伙伴 (${buddies.length}/${BUDDY_DEFS.length})`;
+      questText.textContent = `👆 先点点岛上的小树，叫醒小伙伴 (${buddies.length}/${BUDDY_DEFS.length})`;
       questPill.classList.remove('ready');
     } else if (!fire && gameState.wood < 3) {
-      questText.textContent = `🪵 点小树收集木柴点亮篝火 (${gameState.wood}/3)`;
+      questText.textContent = `🪵 继续点小树收木柴 (${gameState.wood}/3)，再点下方生火`;
       questPill.classList.remove('ready');
     } else if (!fire) {
       questText.textContent = '🔥 木柴够啦！点下方「生火」开启惊喜';
@@ -3399,8 +3426,10 @@ function setup(gltf) {
     AudioKit.chime();
     resumeAllVideos();
     welcomeOverlay.classList.add('hidden');
+    questPill.classList.add('intro-guide');
+    setTimeout(() => questPill.classList.remove('intro-guide'), 4000);
     setTimeout(() => {
-      sayBubble(pet, '欢迎登岛！点点小树叫醒大家吧 🌲', 4.0);
+      sayBubble(pet, '欢迎登岛！先点点小树叫醒大家吧 🌲', 4.0);
     }, 450);
     setTimeout(() => {
       if (!bottleOpenedOnce && !document.hidden) {
