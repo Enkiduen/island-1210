@@ -437,6 +437,141 @@
     .dock-btn { padding: 7px 10px; font-size: 12px; }
     #questPill { font-size: 12px; padding: 7px 12px; }
   }
+
+  /* ---- Story Link inside Bottle & Full Story Reader Modal ---- */
+  #readStoryLink {
+    display: none;
+    margin-top: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(156, 114, 64, 0.42);
+    background: rgba(156, 114, 64, 0.1);
+    color: #7c5124;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .18s, transform .15s;
+  }
+  #readStoryLink:active { transform: scale(0.96); }
+  #storyModal {
+    position: fixed; inset: 0; z-index: 45;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+    background: rgba(7, 11, 22, 0.72);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .35s ease, visibility .35s ease;
+  }
+  #storyModal.open { opacity: 1; visibility: visible; pointer-events: auto; }
+  .story-paper {
+    width: 100%; max-width: 420px;
+    max-height: 82dvh; overflow-y: auto;
+    background: linear-gradient(165deg, #fffaf0 0%, #f8ebd3 100%);
+    color: #3a2d21;
+    border-radius: 18px;
+    padding: 24px 22px 20px;
+    border: 1.5px solid rgba(196, 152, 88, 0.55);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    position: relative;
+  }
+  .story-paper h3 {
+    margin: 0 0 6px; font-size: 18px; color: #2d2015;
+  }
+  .story-meta {
+    font-size: 11.5px; color: #9c7240; margin-bottom: 14px;
+    letter-spacing: 0.05em;
+  }
+  .story-content {
+    font-size: 13.5px; line-height: 1.9; color: #473728;
+    white-space: pre-line;
+  }
+
+  /* ---- Interactive 3D Flip Wooden Picture Frame Modal ---- */
+  #frameModal {
+    position: fixed; inset: 0; z-index: 42;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 18px;
+    background: rgba(7, 11, 22, 0.72);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .38s ease, visibility .38s ease;
+  }
+  #frameModal.open { opacity: 1; visibility: visible; pointer-events: auto; }
+  .flip-scene {
+    width: min(86vw, 340px);
+    height: min(64dvh, 430px);
+    perspective: 1200px;
+    cursor: pointer;
+  }
+  .flip-card {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.75s cubic-bezier(.25, .8, .25, 1);
+  }
+  .flip-card.flipped { transform: rotateY(180deg); }
+  .flip-face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: 16px;
+    padding: 12px;
+    background: linear-gradient(145deg, #7c5230 0%, #59381e 50%, #6f4828 100%);
+    box-shadow: 0 22px 54px rgba(0,0,0,0.58), inset 0 2px 3px rgba(255,220,175,0.28), inset 0 -3px 6px rgba(0,0,0,0.45);
+    display: flex; flex-direction: column;
+  }
+  .flip-face.back { transform: rotateY(180deg); }
+  .flip-mat {
+    flex: 1; min-height: 0;
+    background: #fcf8ef;
+    border-radius: 8px;
+    padding: 10px 10px 12px;
+    display: flex; flex-direction: column;
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.18);
+  }
+  .flip-img-wrap {
+    flex: 1; min-height: 0;
+    border-radius: 4px; overflow: hidden;
+    background: #1a1714;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .flip-img-wrap.sketch-bg { background: #efede6; }
+  .flip-img-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .flip-img-wrap.sketch-bg img { object-fit: contain; }
+  .flip-caption {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #4b3826;
+    letter-spacing: 0.03em;
+  }
+  .frame-controls {
+    margin-top: 14px;
+    display: flex; gap: 10px; align-items: center;
+  }
+  .frame-controls button {
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    transition: transform .15s;
+  }
+  .frame-controls button:active { transform: scale(0.95); }
+  .btn-flip-toggle {
+    border: none;
+    background: linear-gradient(135deg, #ffd479, #f5a65b);
+    color: #261808;
+    box-shadow: 0 6px 18px rgba(245, 166, 91, 0.35);
+  }
+  .btn-frame-close {
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(20, 26, 42, 0.72);
+    color: #eef3fb;
+  }
 </style>
 </head>
 <body>
@@ -505,7 +640,7 @@
 
 <!-- Bottom Dock -->
 <div id="dock">
-  <button id="fireBtn" class="dock-btn" title="生火 (F)">🔥 <span id="fireLabel">生火 0/3</span></button>
+  <button id="fireBtn" class="dock-btn" title="生火 / 做画框 (F)"><span id="fireIcon">🔥</span> <span id="fireLabel">生火 0/3</span></button>
   <button id="celebrateBtn" class="dock-btn" title="生日烟花与八音盒">🎆 烟花</button>
   <button id="lanternBtn" class="dock-btn" title="放飞许愿天灯">🏮 天灯</button>
   <button id="cardBtn" class="dock-btn" title="打开生日明信片">💌 贺卡</button>
@@ -519,6 +654,7 @@
     <div class="bottle-tag" id="bottleTag">🍾 海面漂流瓶 · 1 / 3</div>
     <h3 id="bottleTitle">🐒 齐天大圣的礼物</h3>
     <p class="bottle-text" id="bottleText"></p>
+    <button id="readStoryLink">📜 看看当年即兴演的原文</button>
     <div class="bottle-footer">
       <div class="bottle-dots" id="bottleDots">
         <span class="bottle-dot active"></span>
@@ -528,6 +664,78 @@
       </div>
       <button id="nextBottleBtn" class="bottle-next-btn">再捞一个 🍾</button>
     </div>
+  </div>
+</div>
+
+<!-- Full Knight & Dragon Story Modal -->
+<div id="storyModal">
+  <div class="story-paper">
+    <button id="closeStoryBtn" class="postcard-close" aria-label="关闭">✕</button>
+    <h3>🕯️ 骑士与恶龙</h3>
+    <div class="story-meta">—— 咱们在《光·遇》里即兴演出来的原版记录</div>
+    <div class="story-content">疲惫的骑士看到了一座城堡。他打算在那修整一下。
+
+一个奇怪的声音传入他的耳中。
+「骑士，你要不要与我签订契约？」
+骑士四周张望，寻找那声音的来源。
+
+那声音又进入了他的耳中：「我是这座城堡的恶龙，你如果与我签订契约，你便可获得永生。」
+骑士便与他讨论了一番：「你为何要与我签订契约？」
+「因为永生不是你们人类所追逐的吗？」
+骑士跟他说：「永生那只不过是生的诅咒罢了。」
+
+恶龙微微一颤：「你与他人不一样。你活着的意义是什么？」
+骑士说道：「我要寻找恶龙，斩下他的首级，献给公主。因为这是我那时的承诺，虽然公主早已忘却，但我要执行。」
+「你说你要砍下我的头颅？我是这世间最强大的恶龙，我从这宇宙混沌之时就已存在。」
+骑士说道：「恶龙，你只不过是被那生的诅咒所困。你也有弱点，就像人性一样。」
+「你说我有弱点？我是那永恒的存在。」
+「你当然有弱点——永恒孤独。那么多年来，你只不过被那生的诅咒所困住，一直体验孤独罢了。我猜那诅咒你和他人签订了无数次，但为何现在无人与你共存？」
+
+「我尝到了背叛。第1个与我签订契约之人，他背叛、他逃离了我，只留下那破碎的记忆。所以我便成为那你们口中的恶龙，吃那贪欲之人，吃那虚伪之人。终于我找到那第1个人，我认真地看着他，却看不透他，想吞噬掉他，却迟迟下不了口。」
+
+「有些事物看不清，便不必非要看清。」
+
+「在三个月前，我在一个孤僻的地方寻得了神。」
+「你为何能寻得神？神根本就不存在。」
+「众人追捧之人，被打造的神。他教会了我一个方法，教徒称那为神赐——识人心。可以看透他人的内心，识得他真实想法。
+
+我便去那最繁华最热闹的地方，看了无数人，识了无数人。虚伪，谎言，欺骗，背叛。人人是这样，为了爱恨情仇，为了财富利益。我去寻得那旧识好友，他们竟也是如此，个个戴着面具，用那假笑与举止，配合着他们那拙劣表演。
+
+我一度怀疑那方法是错误的。学会之后我知道，它是真实的。那一句句恭维的话，一句句虚伪的话，真想撕开他们的面具。我对他们失望透顶。唯一让我活下来的，就是儿时公主的约定，讨伐恶龙。我没有去找公主，我便出发了。
+
+今日在这歇脚，遇到了你。我猜那公主早已忘却了我，不过儿时的她永远活在我的回忆中。人的最初一面与最后一面真的很重要啊。
+
+恶龙，你不一样，我无法用那个方法看清你。但我知得你，不是那利用虚伪谎言之龙。我愿签署那份契约，与你共同探寻那生的意义。
+
+你说那生的意义在于永恒，但我知你的孤独。我说那生的意义，便是真诚与羁绊。」</div>
+  </div>
+</div>
+
+<!-- 3D Flip Wooden Picture Frame Modal -->
+<div id="frameModal">
+  <div class="flip-scene" id="flipScene" title="点击翻转画框">
+    <div class="flip-card" id="flipCard">
+      <div class="flip-face front">
+        <div class="flip-mat">
+          <div class="flip-img-wrap">
+            <img src="assets/cake-photo.webp" alt="生日蛋糕">
+          </div>
+          <div class="flip-caption">🎂 点一下画框，翻到背面看看 ✨</div>
+        </div>
+      </div>
+      <div class="flip-face back">
+        <div class="flip-mat">
+          <div class="flip-img-wrap sketch-bg">
+            <img src="assets/rain-sketch.webp" alt="雨中速写画">
+          </div>
+          <div class="flip-caption">🎨 我非常喜欢这幅画。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="frame-controls">
+    <button id="flipToggleBtn" class="btn-flip-toggle">🔄 翻到背面</button>
+    <button id="closeFrameBtn" class="btn-frame-close">收起画框</button>
   </div>
 </div>
 
@@ -1171,6 +1379,7 @@ const woodEl = document.getElementById('i-wood');
 const stoneEl = document.getElementById('i-stone');
 const berryEl = document.getElementById('i-berry');
 const fireBtn = document.getElementById('fireBtn');
+const fireIcon = document.getElementById('fireIcon');
 const fireLabel = document.getElementById('fireLabel');
 const celebrateBtn = document.getElementById('celebrateBtn');
 const cardBtn = document.getElementById('cardBtn');
@@ -1767,9 +1976,10 @@ function setup(gltf) {
     }
   }
 
-  // ---- Campfire & Birthday Cake ----
+  // ---- Campfire, Birthday Cake & Craftable 3D Wooden Frame ----
   let fire = null;
   let cake = null;
+  let memoryFrame = null;
   const smokes = [], smokePool = [];
   let smokeTimer = 0;
 
@@ -1888,6 +2098,132 @@ function setup(gltf) {
     cake.grp.position.set(0.0, GRASS_Y, 0.85);
     island.add(cake.grp);
     pickables.push(cake.grp);
+  }
+
+  // ---- Craftable 3D Wooden Picture Frame (2 wood after campfire) ----
+  const frameModalEl = document.getElementById('frameModal');
+  const flipCardEl = document.getElementById('flipCard');
+  const flipToggleBtnEl = document.getElementById('flipToggleBtn');
+  let frameFlipped = false;
+
+  function setFrameFlipped(flipped, notify = true) {
+    frameFlipped = flipped;
+    flipCardEl.classList.toggle('flipped', flipped);
+    flipToggleBtnEl.textContent = flipped ? '🔄 翻回正面' : '🔄 翻到背面';
+    if (notify) {
+      AudioKit.chime();
+      if (flipped) showMsg('🎨 我非常喜欢这幅画。', 3200);
+    }
+  }
+  function openFrameModal() {
+    setFrameFlipped(false, false);
+    frameModalEl.classList.add('open');
+  }
+  function closeFrameModal() {
+    frameModalEl.classList.remove('open');
+  }
+  document.getElementById('flipScene').addEventListener('click', (e) => {
+    e.stopPropagation();
+    AudioKit.unlock();
+    setFrameFlipped(!frameFlipped, true);
+  });
+  flipToggleBtnEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    AudioKit.unlock();
+    setFrameFlipped(!frameFlipped, true);
+  });
+  document.getElementById('closeFrameBtn').addEventListener('click', closeFrameModal);
+  frameModalEl.addEventListener('click', (e) => { if (e.target === frameModalEl) closeFrameModal(); });
+
+  function buildMemoryFrame() {
+    const grp = new THREE.Group();
+    grp.name = 'memory_frame';
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x7a4e2b, roughness: 0.72 });
+    const texLoader = new THREE.TextureLoader();
+    const cakeTex = texLoader.load('assets/cake-photo.webp');
+    cakeTex.colorSpace = THREE.SRGBColorSpace;
+    const sketchTex = texLoader.load('assets/rain-sketch.webp');
+    sketchTex.colorSpace = THREE.SRGBColorSpace;
+
+    // easel legs
+    const legGeo = new THREE.CylinderGeometry(0.022, 0.026, 0.72, 8);
+    [[-0.22, -0.05, 0.12], [0.22, -0.05, -0.12]].forEach(([lx, lz, rz]) => {
+      const leg = new THREE.Mesh(legGeo, woodMat);
+      leg.position.set(lx, 0.34, lz);
+      leg.rotation.z = rz;
+      leg.rotation.x = 0.12;
+      leg.name = 'memory_frame';
+      grp.add(leg);
+    });
+    const backLeg = new THREE.Mesh(legGeo, woodMat);
+    backLeg.position.set(0, 0.32, -0.22);
+    backLeg.rotation.x = -0.32;
+    backLeg.name = 'memory_frame';
+    grp.add(backLeg);
+
+    // wooden frame board
+    const board = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.70, 0.045), woodMat);
+    board.position.set(0, 0.56, 0.02);
+    board.rotation.x = -0.12;
+    board.name = 'memory_frame';
+    grp.add(board);
+
+    // front photo (cake) & back photo (rain sketch)
+    const frontPic = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.46, 0.60),
+      new THREE.MeshBasicMaterial({ map: cakeTex })
+    );
+    frontPic.position.set(0, 0, 0.025);
+    frontPic.name = 'memory_frame';
+    board.add(frontPic);
+
+    const backPic = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.46, 0.60),
+      new THREE.MeshBasicMaterial({ map: sketchTex })
+    );
+    backPic.position.set(0, 0, -0.025);
+    backPic.rotation.y = Math.PI;
+    backPic.name = 'memory_frame';
+    board.add(backPic);
+
+    // generous invisible hit box so mobile finger taps never miss
+    const hitBox = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.55, 0.55, 1.05, 14),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    hitBox.position.y = 0.52;
+    hitBox.name = 'memory_frame';
+    grp.add(hitBox);
+
+    const fLight = new THREE.PointLight(0xffdca0, 1.2, 4, 2);
+    fLight.position.set(0, 0.72, 0.35);
+    grp.add(fLight);
+
+    grp.scale.setScalar(0.01);
+    return { grp, popT: 0 };
+  }
+
+  function craftMemoryFrame() {
+    if (memoryFrame) {
+      openFrameModal();
+      return;
+    }
+    if (gameState.wood < 2) {
+      showMsg('做木画框需要 2 根木柴（当前 ' + gameState.wood + '/2），点树砍一下就够啦 🪵');
+      sayBubble(pet, '再砍点木头就能做画框啦 🖼️', 2.8);
+      return;
+    }
+    gameState.wood -= 2;
+    memoryFrame = buildMemoryFrame();
+    memoryFrame.grp.position.set(0.98, GRASS_Y, 0.92);
+    memoryFrame.grp.rotation.y = -0.45;
+    island.add(memoryFrame.grp);
+    pickables.push(memoryFrame.grp);
+    AudioKit.chime();
+    showMsg('🖼️ 木画框做好啦！点画框看看里面的两张画吧 ✨', 3400);
+    sayBubble(pet, '画框做好啦，快点开翻面看看！🖼️', 3.6);
+    updateUI();
+    setTimeout(() => openFrameModal(), 650);
   }
 
   function ensureCampfireLit(free = false) {
@@ -2260,6 +2596,8 @@ function setup(gltf) {
   const bottleTitleEl = document.getElementById('bottleTitle');
   const bottleTextEl = document.getElementById('bottleText');
   const bottleDotEls = Array.from(document.querySelectorAll('#bottleDots .bottle-dot'));
+  const readStoryLinkEl = document.getElementById('readStoryLink');
+  const storyModalEl = document.getElementById('storyModal');
 
   function renderBottleNote(idx) {
     currentBottleIdx = ((idx % MEMORY_NOTES.length) + MEMORY_NOTES.length) % MEMORY_NOTES.length;
@@ -2268,7 +2606,14 @@ function setup(gltf) {
     bottleTitleEl.textContent = item.title;
     bottleTextEl.textContent = item.text;
     bottleDotEls.forEach((d, i) => d.classList.toggle('active', i === currentBottleIdx));
+    readStoryLinkEl.style.display = currentBottleIdx === 3 ? 'inline-block' : 'none';
   }
+  readStoryLinkEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    storyModalEl.classList.add('open');
+  });
+  document.getElementById('closeStoryBtn').addEventListener('click', () => storyModalEl.classList.remove('open'));
+  storyModalEl.addEventListener('click', (e) => { if (e.target === storyModalEl) storyModalEl.classList.remove('open'); });
   let bottleOpenedOnce = false;
   function openBottleModal() {
     bottleOpenedOnce = true;
@@ -2474,10 +2819,16 @@ function setup(gltf) {
       : 'linear-gradient(90deg, #ffb347, #ff6b6b)';
 
     if (!fire) {
+      fireIcon.textContent = '🔥';
       fireLabel.textContent = '生火 ' + Math.min(gameState.wood, 3) + '/3';
       fireBtn.classList.toggle('glow', gameState.wood >= 3);
+    } else if (!memoryFrame) {
+      fireIcon.textContent = '🖼️';
+      fireLabel.textContent = '画框 ' + Math.min(gameState.wood, 2) + '/2';
+      fireBtn.classList.toggle('glow', gameState.wood >= 2);
     } else {
-      fireLabel.textContent = '篝火已亮';
+      fireIcon.textContent = '🖼️';
+      fireLabel.textContent = '画框';
       fireBtn.classList.remove('glow');
     }
 
@@ -2647,7 +2998,7 @@ function setup(gltf) {
     e.stopPropagation();
     AudioKit.unlock();
     if (fire) {
-      showMsg('篝火正暖暖地烧着呢 🔥');
+      craftMemoryFrame();
       return;
     }
     if (ensureCampfireLit(false)) {
@@ -2796,6 +3147,7 @@ function setup(gltf) {
       if (o.name === 'shooting_star') return { kind: 'shooting_star' };
       if (o.name === 'memory_bottle') return { kind: 'bottle' };
       if (o.name === 'birthday_cake') return { kind: 'cake' };
+      if (o.name === 'memory_frame') return { kind: 'frame' };
       if (o.name === 'walk_ground') return { kind: 'ground' };
       const m = o.name && o.name.match(/^tree_(\d+)/);
       if (m) return { kind: 'tree', idx: parseInt(m[1], 10) };
@@ -2849,11 +3201,12 @@ function setup(gltf) {
     const hits = raycaster.intersectObjects(pickables, true);
     if (!hits.length) return;
 
-    // prioritize special interactive props (shooting star / bottle / cake) over transparent character planes & walkPlane
+    // prioritize special interactive props (shooting star / bottle / frame / cake) over transparent character planes & walkPlane
     const starHit = hits.find(h => ownerOf(h.object)?.kind === 'shooting_star' && sStarState.active);
     const bottleHit = hits.find(h => ownerOf(h.object)?.kind === 'bottle');
+    const frameHit = hits.find(h => ownerOf(h.object)?.kind === 'frame');
     const cakeHit = hits.find(h => ownerOf(h.object)?.kind === 'cake');
-    const hit = starHit || bottleHit || cakeHit || hits.find(h => h.object !== walkPlane) || hits[0];
+    const hit = starHit || bottleHit || frameHit || cakeHit || hits.find(h => h.object !== walkPlane) || hits[0];
     const own = ownerOf(hit.object);
     if (!own) return;
 
@@ -2870,6 +3223,12 @@ function setup(gltf) {
       AudioKit.plop();
       AudioKit.chime();
       openBottleModal();
+      return;
+    }
+
+    if (own.kind === 'frame') {
+      AudioKit.chime();
+      openFrameModal();
       return;
     }
 
@@ -3572,6 +3931,11 @@ function setup(gltf) {
       fire.light.intensity = 2.6 + Math.sin(t * 9) * 0.45 + Math.random() * 0.25;
       smokeTimer += dt;
       if (smokeTimer >= 0.42) { smokeTimer = 0; spawnSmoke(); }
+    }
+    if (memoryFrame && memoryFrame.popT < 1) {
+      memoryFrame.popT = Math.min(1, memoryFrame.popT + dt * 2.2);
+      const s = 1 - Math.pow(1 - memoryFrame.popT, 3);
+      memoryFrame.grp.scale.setScalar(Math.max(0.01, s));
     }
     if (cake) {
       if (cake.popT < 1) {
